@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2027 GM 機關整合賽—進階組《太空天眼，環境守護戰》｜比賽訓練網站</title>
+    <meta name="description" content="2027 世界機關王 GM 進階組（GM-A）訓練網站：含導讀影片、流暢度加權模擬計分器、28 項科學概念自評表、5 大綠能檢核與 160 分鐘倒數計時器。">
+    <!-- 載入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 載入 Inter 與繁體中文字型 -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+            background-color: #f1f5f9;
+        }
+        input[type="number"] {
+            min-width: 0;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+    <!-- 頂部導覽與官方倒數計時器 -->
+    <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <a href="../index.html" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition" title="返回世界機關王訓練中心首頁">
+                    <span>←</span>
+                    <span class="hidden sm:inline">回首頁</span>
+                </a>
+                <div class="bg-emerald-600 text-white font-black px-2.5 py-1 rounded-lg text-sm tracking-wide">GM-A</div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-bold leading-tight">2027 機關整合賽—進階組</h1>
+                    <p class="text-xs text-slate-400">太空天眼，環境守護戰｜模擬計分・科學概念自評・導讀影片</p>
+                </div>
+            </div>
+
+            <!-- 主分頁切換 -->
+            <nav class="flex items-center gap-1 bg-slate-800 p-1 rounded-xl border border-slate-700" aria-label="功能選單">
+                <button onclick="switchTab('scorer')" id="nav-scorer" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white transition">🏆 模擬計分</button>
+                <button onclick="switchTab('science')" id="nav-science" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white hover:bg-slate-700 transition">🔬 科學概念表</button>
+                <button onclick="switchTab('rules')" id="nav-rules" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white hover:bg-slate-700 transition">📖 規範與主題</button>
+                <button onclick="switchTab('video')" id="nav-video" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white hover:bg-slate-700 transition">🎬 導讀影片</button>
+            </nav>
+
+            <!-- 官方倒數計時器 -->
+            <div class="flex items-center gap-2 bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-700">
+                <select id="timerPhase" aria-label="選擇倒數階段" class="bg-slate-900 text-xs font-medium text-emerald-400 px-2 py-1 rounded-lg border border-slate-700 focus:outline-none">
+                    <option value="9600">製作時間 (160:00)</option>
+                    <option value="600">評分準備 (10:00)</option>
+                    <option value="300">統一微調 (05:00)</option>
+                    <option value="180">創意/英語說明 (03:00)</option>
+                </select>
+                <div id="timerDisplay" class="font-mono text-xl font-extrabold text-amber-400 w-20 text-center tracking-wider">160:00</div>
+                <button id="timerToggleBtn" onclick="toggleTimer()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition">開始</button>
+                <button onclick="resetTimer()" class="bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-medium px-2.5 py-1.5 rounded-lg transition">重設</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ============================================================ -->
+    <!-- 分頁一：互動式模擬計分器 -->
+    <!-- ============================================================ -->
+    <main id="tab-scorer" class="max-w-7xl w-full mx-auto p-4 sm:p-6 flex-1 space-y-6">
+        <!-- 頂部總分看板 -->
+        <div class="bg-gradient-to-r from-emerald-950 via-emerald-800 to-teal-700 text-white rounded-3xl p-6 shadow-lg flex flex-col md:flex-row items-center justify-between gap-6">
+            <div>
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-emerald-100 text-xs font-bold mb-2">
+                    <span>底座規格：180 × 60 cm</span>
+                    <span>•</span>
+                    <span>製作 160 分鐘</span>
+                    <span>•</span>
+                    <span>4科學 + 3綠能 + 1創意</span>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-black">GM 進階組 — 模擬總分計算器</h2>
+                <p class="text-emerald-100 text-sm mt-1">完整支援流暢度加權公式、綠能運作成功度、創意關卡與英語口說評分</p>
+            </div>
+            <div class="flex items-center gap-5 bg-white/10 border border-white/20 rounded-2xl px-6 py-4 backdrop-blur-sm">
+                <div class="text-center">
+                    <div class="text-xs text-emerald-100 font-bold">預估總分 (滿分 100)</div>
+                    <div id="totalScore" class="text-5xl font-black text-amber-300 leading-none mt-1">0.00</div>
+                    <div class="text-[11px] text-emerald-100 mt-1">
+                        流暢 <span id="miniFlow" class="font-bold">0</span> ｜ 綠能 <span id="miniGreen" class="font-bold">0</span> ｜ 科學 <span id="miniSci" class="font-bold">0</span> ｜ 創意 <span id="miniCre" class="font-bold">0</span>
+                    </div>
+                </div>
+                <div class="h-12 w-px bg-white/20"></div>
+                <button onclick="resetAllScores()" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition">↺ 歸零</button>
+            </div>
+        </div>
+
+        <!-- 計分卡片網格 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <!-- 1. 關卡數量 (16%) -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="font-black text-slate-900 text-base">1. 關卡數量 (16%)</h3>
+                    <span id="scoreStages" class="text-sm font-black text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">16 / 16</span>
+                </div>
+                <p class="text-xs text-slate-500 mb-3">主要路徑 1-8 關，須貼上編號、創意與綠能標籤，每關 2 分。</p>
+                <div class="flex items-center justify-between bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs">
+                    <label for="stageCount" class="font-bold text-slate-700">合格並貼標籤關卡數 (0~8)</label>
+                    <input type="number" id="stageCount" value="8" min="0" max="8" oninput="calcScore()" class="w-16 border border-slate-300 rounded-lg px-2 py-1 text-center font-bold bg-white">
+                </div>
+            </div>
+
+            <!-- 2. 流暢度 (20%) -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="font-black text-slate-900 text-base">2. 流暢度 (20%・加權)</h3>
+                    <span id="scoreFlow" class="text-sm font-black text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">20.00 / 20</span>
+                </div>
+                <p class="text-xs text-slate-500 mb-3">公式：<code>(20 - 2×手動 - 2×掉落) × (關卡分 ÷ 16)</code></p>
+                <div class="grid grid-cols-2 gap-2.5 text-xs">
+                    <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 flex items-center justify-between">
+                        <span>手動 (-2)</span>
+                        <input type="number" id="manualCount" value="0" min="0" max="10" oninput="calcScore()" class="w-12 border border-slate-300 rounded-lg px-1 py-1 text-center font-bold bg-white">
+                    </div>
+                    <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 flex items-center justify-between">
+                        <span>掉落 (-2)</span>
+                        <input type="number" id="dropCount" value="0" min="0" max="10" oninput="calcScore()" class="w-12 border border-slate-300 rounded-lg px-1 py-1 text-center font-bold bg-white">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. 科學關卡 (16%) -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="font-black text-slate-900 text-base">3. 科學關卡 (16%)</h3>
+                    <span id="scoreSci" class="text-sm font-black text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">0 / 16</span>
+                </div>
+                <p class="text-xs text-slate-500 mb-3">4 個科學關卡，每關 2 個不重複概念（共 8 項，每項 2 分）。</p>
+                <div class="flex items-center justify-between bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs">
+                    <label for="sciCount" class="font-bold text-slate-700">通過評審判定概念數 (0~8)</label>
+                    <input type="number" id="sciCount" value="0" min="0" max="8" oninput="calcScore()" class="w-16 border border-slate-300 rounded-lg px-2 py-1 text-center font-bold bg-white">
+                </div>
+            </div>
+
+            <!-- 4. 綠能關卡 (24%) -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col lg:col-span-2">
+                <div class="flex items-center justify-between mb-3">
+                    <div>
+                        <h3 class="font-black text-slate-900 text-base">4. 綠能關卡 (24%)</h3>
+                        <p class="text-xs text-slate-500">3 關不得放在第 1 或第 8 關，能源種類不得重複，不得搭配電池。</p>
+                    </div>
+                    <span id="scoreGreen" class="text-sm font-black text-teal-700 bg-teal-50 px-3 py-1 rounded-full border border-teal-200">0 / 24</span>
+                </div>
+                <div class="grid sm:grid-cols-3 gap-3 text-xs">
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                        <div class="font-bold text-slate-800">綠能關卡 1</div>
+                        <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="g1Fit" onchange="calcScore()" class="accent-teal-600"> 符合綠能內容 (+3)</label>
+                        <select id="g1Run" onchange="calcScore()" class="w-full border border-slate-300 rounded-lg px-2 py-1 bg-white">
+                            <option value="0">兩次皆失敗 (0分)</option>
+                            <option value="3">第二次成功 (+3)</option>
+                            <option value="5">首次成功 (+5)</option>
+                        </select>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                        <div class="font-bold text-slate-800">綠能關卡 2</div>
+                        <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="g2Fit" onchange="calcScore()" class="accent-teal-600"> 符合綠能內容 (+3)</label>
+                        <select id="g2Run" onchange="calcScore()" class="w-full border border-slate-300 rounded-lg px-2 py-1 bg-white">
+                            <option value="0">兩次皆失敗 (0分)</option>
+                            <option value="3">第二次成功 (+3)</option>
+                            <option value="5">首次成功 (+5)</option>
+                        </select>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                        <div class="font-bold text-slate-800">綠能關卡 3</div>
+                        <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="g3Fit" onchange="calcScore()" class="accent-teal-600"> 符合綠能內容 (+3)</label>
+                        <select id="g3Run" onchange="calcScore()" class="w-full border border-slate-300 rounded-lg px-2 py-1 bg-white">
+                            <option value="0">兩次皆失敗 (0分)</option>
+                            <option value="3">第二次成功 (+3)</option>
+                            <option value="5">首次成功 (+5)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. 創意關卡 (16%) -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="font-black text-slate-900 text-base">5. 創意關卡 (16%)</h3>
+                    <span id="scoreCreative" class="text-sm font-black text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-full">0 / 16</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5 text-xs">
+                    <div class="bg-slate-50 p-2 rounded-xl border border-slate-200 flex items-center justify-between">
+                        <span>獨特性 (0~4)</span>
+                        <input type="number" id="cUnique" value="0" min="0" max="4" oninput="calcScore()" class="w-12 border border-slate-300 rounded px-1 py-0.5 text-center font-bold bg-white">
+                    </div>
+                    <div class="bg-slate-50 p-2 rounded-xl border border-slate-200 flex items-center justify-between">
+                        <span>複雜性 (0~4)</span>
+                        <input type="number" id="cComplex" value="0" min="0" max="4" oninput="calcScore()" class="w-12 border border-slate-300 rounded px-1 py-0.5 text-center font-bold bg-white">
+                    </div>
+                    <div class="bg-slate-50 p-2 rounded-xl border border-slate-200 flex items-center justify-between">
+                        <span>主題性 (0~4)</span>
+                        <input type="number" id="cTheme" value="0" min="0" max="4" oninput="calcScore()" class="w-12 border border-slate-300 rounded px-1 py-0.5 text-center font-bold bg-white">
+                    </div>
+                    <div class="bg-slate-50 p-2 rounded-xl border border-slate-200 flex items-center justify-between">
+                        <span>環保運用 (0~4)</span>
+                        <input type="number" id="cEco" value="0" min="0" max="4" oninput="calcScore()" class="w-12 border border-slate-300 rounded px-1 py-0.5 text-center font-bold bg-white">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 6. 整體機構設計與違規扣分 -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col lg:col-span-2">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="font-black text-slate-900 text-base">6. 整體機構設計 (8%)</h3>
+                    <span id="scoreDesign" class="text-sm font-black text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">0 / 8</span>
+                </div>
+                <div class="grid sm:grid-cols-2 gap-3 text-xs">
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 flex items-center justify-between">
+                        <span>英語口說表達 (0~2)</span>
+                        <input type="number" id="dEng" value="0" min="0" max="2" oninput="calcScore()" class="w-14 border border-slate-300 rounded-lg px-2 py-1 text-center font-bold bg-white">
+                    </div>
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 flex items-center justify-between">
+                        <span>機構設計理念與故事性 (0~6)</span>
+                        <input type="number" id="dStory" value="0" min="0" max="6" oninput="calcScore()" class="w-14 border border-slate-300 rounded-lg px-2 py-1 text-center font-bold bg-white">
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-rose-50 rounded-2xl shadow-sm border border-rose-200 p-5 flex flex-col">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="font-black text-rose-900 text-base">⚠️ 違規扣分</h3>
+                    <span id="scorePenalty" class="text-sm font-black text-rose-700 bg-white px-2.5 py-0.5 rounded-full border border-rose-200">0 分</span>
+                </div>
+                <div class="flex items-center justify-between text-xs text-rose-900 bg-white/80 p-3 rounded-xl border border-rose-200">
+                    <span>程式/尺寸/電源/3D列印/環境 (-5/次)</span>
+                    <input type="number" id="penCount" value="0" min="0" max="10" oninput="calcScore()" class="w-14 border border-rose-300 rounded-lg px-1.5 py-1 text-center font-bold text-rose-700">
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ============================================================ -->
+    <!-- 分頁二：28 項科學概念自評表 (上限 8 項防呆) -->
+    <!-- ============================================================ -->
+    <section id="tab-science" class="hidden max-w-6xl w-full mx-auto p-4 sm:p-6 flex-1 space-y-5">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <div>
+                    <h2 class="text-xl font-black text-slate-900">🔬 科學概念及機械結構參照表（自評勾選）</h2>
+                    <p class="text-xs text-slate-500 mt-1">大會將於上午 10:00 收取自評表，總共僅能勾選 <strong>8 個不重複科學概念</strong>。</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span id="sciCheckedBadge" class="text-sm font-black px-3 py-1 rounded-full bg-emerald-100 text-emerald-800">已選 0 / 8 項</span>
+                    <button onclick="clearSciChecks()" class="text-xs text-slate-500 hover:text-rose-600 font-bold">清除重選</button>
+                </div>
+            </div>
+            <div id="sciGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 text-xs">
+                <!-- 由 JS 生成 28 項 -->
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- 分頁三：規範與創意主題四大面向 -->
+    <!-- ============================================================ -->
+    <section id="tab-rules" class="hidden max-w-6xl w-full mx-auto p-4 sm:p-6 flex-1 space-y-6">
+        <div class="bg-gradient-to-r from-indigo-900 to-emerald-800 text-white rounded-3xl p-6 shadow-md">
+            <h2 class="text-2xl font-black mb-2">🛰️ 2027 創意關卡主題：【太空天眼，環境守護戰】</h2>
+            <p class="text-emerald-100 text-sm">可任選下列四大面向之一為主軸設計創意關卡（與綠能關卡須分開，講述時間 3 分鐘）：</p>
+            <div class="grid sm:grid-cols-2 gap-3 mt-4 text-xs">
+                <div class="bg-white/10 rounded-xl p-3.5 border border-white/20"><strong>一、衛星發射與軌道佈署：</strong>火箭升空、分離、進入軌道並展開太陽能板。</div>
+                <div class="bg-white/10 rounded-xl p-3.5 border border-white/20"><strong>二、穿透暴風雨、災情偵測：</strong>遙測衛星利用微波或紅外線穿透雲層看清災情。</div>
+                <div class="bg-white/10 rounded-xl p-3.5 border border-white/20"><strong>三、救災引路與精準定位：</strong>最短時間運算最安全道路，指引地面救災人員。</div>
+                <div class="bg-white/10 rounded-xl p-3.5 border border-white/20"><strong>四、守護綠色地球與永續變遷：</strong>記錄森林與海洋變遷，防止環境破壞。</div>
+            </div>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-4">
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+                <div class="text-emerald-700 font-black text-sm mb-2">📐 3D 列印與雷切規範</div>
+                <p class="text-xs text-slate-600 leading-relaxed">進階組開放 3D 列印與雷射切割零件（含裝飾件），<strong>每件限 4×4×4 cm 內</strong>，且進場須為未組裝零件狀態。</p>
+            </div>
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+                <div class="text-emerald-700 font-black text-sm mb-2">⚡ 電源與禁用規定</div>
+                <p class="text-xs text-slate-600 leading-relaxed">單電池電壓 <strong>&lt; 5V</strong>，串聯總電壓 <strong>≤ 15V</strong>。禁止程式控制與遙控裝置；綠能關卡不得搭配電池。</p>
+            </div>
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+                <div class="text-emerald-700 font-black text-sm mb-2">🏆 同分比序順位</div>
+                <p class="text-xs text-slate-600 leading-relaxed"><strong>流暢度 &gt; 關卡數量 &gt; 綠色能源 &gt; 科學概念 &gt; 創意關卡 &gt; 整體機構設計</strong>。</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- 分頁四：導讀影片專區 -->
+    <!-- ============================================================ -->
+    <section id="tab-video" class="hidden max-w-5xl w-full mx-auto p-4 sm:p-6 flex-1 space-y-5">
+        <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="p-5 sm:p-6 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-xl font-black text-slate-900">🎬 GM 進階組《太空天眼，環境守護戰》導讀影片</h2>
+                    <p class="text-xs text-slate-500 mt-1">透過影片掌握 4 科學 + 3 綠能 + 1 創意關卡配置、自評表繳交時限與評分重點。</p>
+                </div>
+                <a href="https://www.youtube.com/watch?v=u_ay3b6zpY0" target="_blank" rel="noopener noreferrer" class="bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold px-4 py-2 rounded-xl shadow transition flex items-center gap-1.5">
+                    <span>↗</span> 在 YouTube 觀看
+                </a>
+            </div>
+            <!-- 響應式 16:9 YouTube 播放器 -->
+            <div class="relative w-full bg-slate-950" style="padding-top: 56.25%;">
+                <iframe
+                    class="absolute inset-0 w-full h-full"
+                    src="https://www.youtube.com/embed/u_ay3b6zpY0"
+                    title="2027 GM 進階組《太空天眼，環境守護戰》導讀影片"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    referrerpolicy="strict-origin-when-cross-origin"
+                    allowfullscreen>
+                </iframe>
+            </div>
+        </div>
+    </section>
+
+    <!-- 簡易訊息提示 -->
+    <div id="toast" role="status" aria-live="polite" class="fixed bottom-5 right-5 bg-slate-900 text-white text-xs font-bold px-4 py-3 rounded-xl shadow-xl transform translate-y-20 opacity-0 transition-all duration-300 z-50"></div>
+
+    <script>
+        'use strict';
+
+        // 快取固定元素，避免每次輸入與計時更新時重複查詢 DOM。
+        const elements = Object.fromEntries(
+            Array.from(document.querySelectorAll('[id]'), element => [element.id, element])
+        );
+        const TAB_IDS = ['scorer', 'science', 'rules', 'video'];
+        let scienceChecks = [];
+        function setText(element, value) {
+            const text = String(value);
+            if (element.textContent !== text) element.textContent = text;
+        }
+
+        const SCIENCE_CONCEPTS = [
+            '慣性定律', '連桿', '力與加速度或重力位能', '桁架',
+            '作用力與反作用力', '鍊輪或皮帶輪傳動', '重心或骨牌', '軌道',
+            '槓桿', '棘輪、棘齒', '圓周運動向心力', '聲學',
+            '帕斯卡原理', '電學', '連通管原理', '熱學',
+            '白努力定律', '磁力', '輪軸', '彈力',
+            '單擺', '摩擦力', '靜電', '浮力',
+            '蝸輪蝸桿', '凸輪', '滑輪裝置', '齒輪或齒條'
+        ];
+
+        function initSciGrid() {
+            const grid = elements.sciGrid;
+            grid.innerHTML = SCIENCE_CONCEPTS.map(item => `
+                <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer hover:bg-emerald-50 transition">
+                    <input type="checkbox" class="sci-check w-4 h-4 accent-emerald-600" onchange="onSciCheck(this)">
+                    <span class="font-semibold text-slate-700">${item}</span>
+                </label>
+            `).join('');
+            scienceChecks = Array.from(grid.querySelectorAll('.sci-check'));
+        }
+
+        function onSciCheck(el) {
+            const checkedCount = scienceChecks.reduce((count, checkbox) => count + Number(checkbox.checked), 0);
+            if (checkedCount > 8) {
+                el.checked = false;
+                showToast('⚠️ 最多只能勾選 8 個科學概念！');
+                return;
+            }
+            const badge = elements.sciCheckedBadge;
+            setText(badge, `已選 ${checkedCount} / 8 項`);
+            badge.className = checkedCount === 8
+                ? 'text-sm font-black px-3 py-1 rounded-full bg-emerald-600 text-white'
+                : 'text-sm font-black px-3 py-1 rounded-full bg-emerald-100 text-emerald-800';
+        }
+
+        function clearSciChecks() {
+            scienceChecks.forEach(c => c.checked = false);
+            setText(elements.sciCheckedBadge, '已選 0 / 8 項');
+            elements.sciCheckedBadge.className = 'text-sm font-black px-3 py-1 rounded-full bg-emerald-100 text-emerald-800';
+        }
+
+        function switchTab(tab) {
+            TAB_IDS.forEach(t => {
+                elements[`tab-${t}`].classList.toggle('hidden', t !== tab);
+                const btn = elements[`nav-${t}`];
+                btn.className = t === tab
+                    ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white transition'
+                    : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white hover:bg-slate-700 transition';
+            });
+        }
+
+        function getVal(id, maxVal) {
+            const el = elements[id];
+            const v = Math.max(0, Math.min(maxVal, Math.trunc(Number(el.value) || 0)));
+            if (el.value !== String(v)) el.value = v;
+            return v;
+        }
+
+        function calcScore() {
+            const stageCount = getVal('stageCount', 8);
+            const stageScore = stageCount * 2;
+            setText(elements.scoreStages, `${stageScore} / 16`);
+
+            const manual = getVal('manualCount', 10);
+            const drop = getVal('dropCount', 10);
+            const flowScore = Math.max(0, 20 - manual * 2 - drop * 2) * (stageScore / 16);
+            setText(elements.scoreFlow, `${flowScore.toFixed(2)} / 20`);
+
+            const sciScore = getVal('sciCount', 8) * 2;
+            setText(elements.scoreSci, `${sciScore} / 16`);
+
+            const greenScore = [1, 2, 3].reduce((total, index) =>
+                total + (elements[`g${index}Fit`].checked ? 3 : 0)
+                      + Number.parseInt(elements[`g${index}Run`].value, 10), 0);
+            setText(elements.scoreGreen, `${greenScore} / 24`);
+
+            const creScore = getVal('cUnique', 4) + getVal('cComplex', 4) + getVal('cTheme', 4) + getVal('cEco', 4);
+            setText(elements.scoreCreative, `${creScore} / 16`);
+
+            const designScore = getVal('dEng', 2) + getVal('dStory', 6);
+            setText(elements.scoreDesign, `${designScore} / 8`);
+
+            const pen = getVal('penCount', 10) * 5;
+            setText(elements.scorePenalty, pen > 0 ? `-${pen} 分` : '0 分');
+
+            const total = Math.max(0, flowScore + stageScore + sciScore + greenScore + creScore + designScore - pen);
+            setText(elements.miniFlow, flowScore.toFixed(1));
+            setText(elements.miniGreen, greenScore);
+            setText(elements.miniSci, sciScore);
+            setText(elements.miniCre, creScore);
+            setText(elements.totalScore, total.toFixed(2));
+        }
+
+        function resetAllScores() {
+            elements.stageCount.value = 8;
+            elements.manualCount.value = 0;
+            elements.dropCount.value = 0;
+            elements.sciCount.value = 0;
+            ['g1Fit', 'g2Fit', 'g3Fit'].forEach(id => elements[id].checked = false);
+            ['g1Run', 'g2Run', 'g3Run'].forEach(id => elements[id].value = '0');
+            ['cUnique', 'cComplex', 'cTheme', 'cEco', 'dEng', 'dStory', 'penCount'].forEach(id => elements[id].value = 0);
+            calcScore();
+            showToast('已重置所有計分欄位');
+        }
+
+        // 倒數計時器
+        let timerInterval = null, timerRemaining = 9600, timerDeadline = 0;
+        elements.timerPhase.addEventListener('change', resetTimer);
+
+        function resetTimer() {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            timerRemaining = parseInt(elements.timerPhase.value, 10);
+            setText(elements.timerToggleBtn, '開始');
+            updateTimerDisplay();
+        }
+        function tickTimer() {
+            timerRemaining = Math.max(0, Math.ceil((timerDeadline - Date.now()) / 1000));
+            updateTimerDisplay();
+            if (timerRemaining === 0) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+                setText(elements.timerToggleBtn, '結束');
+                showToast('⏰ 時間到！停止操作！');
+            }
+        }
+        function toggleTimer() {
+            const btn = elements.timerToggleBtn;
+            if (timerInterval !== null) {
+                tickTimer();
+                clearInterval(timerInterval);
+                timerInterval = null;
+                if (timerRemaining > 0) setText(btn, '繼續');
+            } else if (timerRemaining > 0) {
+                timerDeadline = Date.now() + timerRemaining * 1000;
+                setText(btn, '暫停');
+                timerInterval = setInterval(tickTimer, 200);
+            }
+        }
+        function updateTimerDisplay() {
+            const m = String(Math.floor(timerRemaining / 60)).padStart(2, '0');
+            const s = String(timerRemaining % 60).padStart(2, '0');
+            const el = elements.timerDisplay;
+            setText(el, `${m}:${s}`);
+            const className = timerRemaining <= 60
+                ? 'font-mono text-xl font-extrabold text-rose-500 w-20 text-center tracking-wider animate-pulse'
+                : 'font-mono text-xl font-extrabold text-amber-400 w-20 text-center tracking-wider';
+            if (el.className !== className) el.className = className;
+        }
+
+        let toastTimer;
+        function showToast(msg) {
+            clearTimeout(toastTimer);
+            const t = elements.toast;
+            setText(t, msg);
+            t.classList.remove('translate-y-20', 'opacity-0');
+            toastTimer = setTimeout(() => t.classList.add('translate-y-20', 'opacity-0'), 2500);
+        }
+
+        initSciGrid();
+        calcScore();
+    </script>
+</body>
+</html>

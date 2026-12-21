@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 世界機關王競賽訓練中心｜新北賽・臺灣世界賽</title>
+  <meta
+    name="description"
+    content="專為 2027 世界機關王大賽打造的圖文並茂競賽訓練網站，整合新北市機關王競賽（規則比照臺灣世界賽）與臺灣／世界賽之 GM、R4M、GMJR 規則與實戰工具。"
+  />
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans TC 與 Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            gm: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              500: '#22c55e',
+              700: '#15803d',
+              800: '#166534',
+              900: '#14532d',
+            },
+            r4m: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              600: '#2563eb',
+              700: '#1d4ed8',
+            },
+            gmjr: {
+              50: '#fef2f2',
+              100: '#fee2e2',
+              600: '#dc2626',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* 齒輪緩慢旋轉動畫 */
+    @keyframes spin-slow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes spin-slow-reverse {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+    .animate-spin-slow {
+      animation: spin-slow 24s linear infinite;
+      transform-origin: center;
+    }
+    .animate-spin-slow-reverse {
+      animation: spin-slow-reverse 18s linear infinite;
+      transform-origin: center;
+    }
+    /* 玻璃擬態卡片 */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+    /* 網格背景 */
+    .bg-grid-pattern {
+      background-image: radial-gradient(rgba(255, 255, 255, 0.15) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .bg-light-grid {
+      background-image: linear-gradient(to right, #e2e8f0 1px, transparent 1px),
+                        linear-gradient(to bottom, #e2e8f0 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+  
+    [hidden] { display: none !important; }
+    :focus-visible { outline: 3px solid #2563eb; outline-offset: 4px; }
+    #main-content { scroll-margin-top: 5rem; }
+    .skip-link { position: fixed; top: .5rem; left: .5rem; z-index: 100; padding: .75rem 1rem; background: white; color: #14532d; transform: translateY(-200%); }
+    .skip-link:focus { transform: translateY(0); }
+    #mobileMenu { max-height: calc(100dvh - 4rem); overflow-y: auto; overscroll-behavior: contain; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased selection:bg-gm-500 selection:text-white">
+  <a href="#main-content" class="skip-link">跳至主要內容</a>
+
+  <!-- 全站導覽列 (Navbar) -->
+  <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <a href="index.html" class="flex items-center gap-3 group">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-gm-700 to-emerald-500 flex items-center justify-center text-white shadow-md group-hover:scale-105 transition-transform">
+          <!-- 品牌齒輪 SVG -->
+          <svg aria-hidden="true" focusable="false" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </div>
+        <div>
+          <span class="font-black text-lg text-gm-900 tracking-tight block leading-none">世界機關王訓練中心</span>
+          <span class="text-[11px] font-bold text-emerald-600 tracking-wider uppercase">2027 World GreenMech</span>
+        </div>
+      </a>
+
+      <!-- 桌機選單 -->
+      <nav aria-label="主要導覽" class="hidden 2xl:flex items-center gap-1">
+        <a href="index.html" aria-current="page" class="px-3.5 py-2 rounded-lg text-sm font-bold bg-gm-100 text-gm-800">首頁總覽</a>
+        <a href="pages/schedule.html" class="px-3.5 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition">期程與規範</a>
+
+        <!-- GM 下拉選單 -->
+        <div class="relative group" data-dropdown>
+          <button type="button" aria-expanded="false" aria-controls="nav-submenu-1" class="px-3.5 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:bg-gm-50 hover:text-gm-700 transition inline-flex items-center gap-1">
+            機關整合 GM
+            <svg aria-hidden="true" focusable="false" class="w-3.5 h-3.5 opacity-70" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <div id="nav-submenu-1" class="absolute left-0 top-full pt-1 w-44 z-50" hidden>
+            <div class="bg-white border border-slate-200 rounded-xl shadow-lg py-1.5 overflow-hidden">
+              <a href="pages/gm-basic.html" class="block px-4 py-2 text-sm text-slate-700 hover:bg-gm-50 hover:text-gm-800 font-semibold">基礎組 (GM-B)</a>
+              <a href="pages/gm-advanced.html" class="block px-4 py-2 text-sm text-slate-700 hover:bg-gm-50 hover:text-gm-800 font-semibold">進階組 (GM-A)</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- R4M 下拉選單 -->
+        <div class="relative group" data-dropdown>
+          <button type="button" aria-expanded="false" aria-controls="nav-submenu-2" class="px-3.5 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:bg-r4m-50 hover:text-r4m-700 transition inline-flex items-center gap-1">
+            機器人 R4M
+            <svg aria-hidden="true" focusable="false" class="w-3.5 h-3.5 opacity-70" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <div id="nav-submenu-2" class="absolute left-0 top-full pt-1 w-48 z-50" hidden>
+            <div class="bg-white border border-slate-200 rounded-xl shadow-lg py-1.5 overflow-hidden">
+              <a href="pages/r4m-basic.html" class="block px-4 py-2 text-sm text-slate-700 hover:bg-r4m-50 hover:text-r4m-700 font-semibold">基礎組（智能植物園）</a>
+              <a href="pages/r4m-advanced.html" class="block px-4 py-2 text-sm text-slate-700 hover:bg-r4m-50 hover:text-r4m-700 font-semibold">進階組（AI 智高城）</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- GMJR 下拉選單 -->
+        <div class="relative group" data-dropdown>
+          <button type="button" aria-expanded="false" aria-controls="nav-submenu-3" class="px-3.5 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:bg-gmjr-50 hover:text-gmjr-600 transition inline-flex items-center gap-1">
+            積木創客 GMJR
+            <svg aria-hidden="true" focusable="false" class="w-3.5 h-3.5 opacity-70" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <div id="nav-submenu-3" class="absolute left-0 top-full pt-1 w-44 z-50" hidden>
+            <div class="bg-white border border-slate-200 rounded-xl shadow-lg py-1.5 overflow-hidden">
+              <a href="pages/gmjr-science.html" class="block px-4 py-2 text-sm text-slate-700 hover:bg-gmjr-50 hover:text-gmjr-600 font-semibold">科學小創客</a>
+              <a href="pages/gmjr-code.html" class="block px-4 py-2 text-sm text-slate-700 hover:bg-gmjr-50 hover:text-gmjr-600 font-semibold">程式小創客</a>
+            </div>
+          </div>
+        </div>
+
+        <a href="pages/tools.html" class="px-3.5 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:bg-amber-50 hover:text-amber-700 transition">訓練工具箱</a>
+        <a href="pages/parts.html" class="ml-2 px-4 py-2 rounded-lg text-sm font-bold bg-slate-900 text-white hover:bg-slate-800 transition shadow-sm">合法元件查詢</a>
+      </nav>
+
+      <!-- 手機版選單按鈕 -->
+      <button id="mobileMenuBtn" class="2xl:hidden p-2 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100" type="button" aria-label="開啟選單" aria-expanded="false" aria-controls="mobileMenu">
+        <svg aria-hidden="true" focusable="false" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path>
+        </svg>
+      </button>
+    </div>
+
+    <!-- 手機版下拉選單 -->
+    <div id="mobileMenu" role="navigation" aria-label="行動版導覽" class="hidden 2xl:hidden bg-white border-t border-slate-200 px-4 py-3 space-y-1 shadow-lg">
+      <a href="index.html" aria-current="page" class="block px-3 py-2 rounded-lg text-sm font-bold bg-gm-100 text-gm-800">首頁總覽</a>
+      <a href="pages/schedule.html" class="block px-3 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-100">期程與規範</a>
+      <div class="pt-1 pb-1 border-y border-slate-100 my-1 space-y-0.5">
+        <div class="px-3 py-1 text-xs font-bold text-slate-400">機關整合賽 GM</div>
+        <a href="pages/gm-basic.html" class="block pl-6 pr-3 py-1.5 rounded-lg text-sm font-semibold text-slate-700 hover:bg-gm-50">基礎組 (GM-B)</a>
+        <a href="pages/gm-advanced.html" class="block pl-6 pr-3 py-1.5 rounded-lg text-sm font-semibold text-slate-700 hover:bg-gm-50">進階組 (GM-A)</a>
+        <div class="px-3 py-1 text-xs font-bold text-slate-400 mt-1">機器人任務賽 R4M</div>
+        <a href="pages/r4m-basic.html" class="block pl-6 pr-3 py-1.5 rounded-lg text-sm font-semibold text-slate-700 hover:bg-r4m-50">基礎組（智能植物園）</a>
+        <a href="pages/r4m-advanced.html" class="block pl-6 pr-3 py-1.5 rounded-lg text-sm font-semibold text-slate-700 hover:bg-r4m-50">進階組（AI 智高城）</a>
+        <div class="px-3 py-1 text-xs font-bold text-slate-400 mt-1">積木創客盃 GMJR</div>
+        <a href="pages/gmjr-science.html" class="block pl-6 pr-3 py-1.5 rounded-lg text-sm font-semibold text-slate-700 hover:bg-gmjr-50">科學小創客</a>
+        <a href="pages/gmjr-code.html" class="block pl-6 pr-3 py-1.5 rounded-lg text-sm font-semibold text-slate-700 hover:bg-gmjr-50">程式小創客</a>
+      </div>
+      <a href="pages/tools.html" class="block px-3 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:bg-amber-50">訓練工具箱</a>
+      <a href="pages/parts.html" class="block px-3 py-2 rounded-lg text-sm font-bold text-white bg-slate-900 text-center mt-2">合法元件查詢</a>
+    </div>
+  </header>
+
+  <main id="main-content" tabindex="-1">
+    <!-- 主視覺區 (Hero) 含動態齒輪插圖 -->
+    <section class="relative bg-gradient-to-br from-emerald-950 via-gm-800 to-teal-800 text-white overflow-hidden">
+      <div class="absolute inset-0 bg-grid-pattern opacity-60"></div>
+      <!-- 裝飾光暈 -->
+      <div class="absolute -top-24 -right-24 w-96 h-96 bg-yellow-400/20 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute -bottom-24 -left-24 w-96 h-96 bg-emerald-400/20 rounded-full blur-3xl pointer-events-none"></div>
+
+      <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-20 grid lg:grid-cols-12 gap-10 items-center">
+        <!-- 左側文字與行動呼籲 -->
+        <div class="lg:col-span-7 space-y-6">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-yellow-400/20 border border-yellow-300/40 text-yellow-200 text-xs sm:text-sm font-bold tracking-wide">
+            <span class="w-2 h-2 rounded-full bg-yellow-300 animate-pulse"></span>
+            2027 World GreenMech Contest・新北區賽 × 臺灣世界賽
+          </div>
+          <h1 class="text-3xl sm:text-5xl font-black leading-tight tracking-tight">
+            打造奪牌實力的<br />
+            <span class="text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 via-amber-200 to-emerald-200">
+              機關王數位訓練基地
+            </span>
+          </h1>
+          <p class="text-base sm:text-lg text-emerald-50/90 max-w-2xl leading-relaxed">
+            完整依據《2027 世界機關王大賽—世界賽暨臺灣賽簡章》建置。無論備戰<strong class="text-white">新北市機關王競賽</strong>或<strong class="text-white">桃園巨蛋世界賽</strong>，都能透過本站一站完成規則速查、互動計分與實戰計時。
+          </p>
+          <div class="flex flex-wrap gap-3 pt-2">
+            <a href="pages/tools.html" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-amber-950 font-black shadow-lg shadow-yellow-500/20 transition transform hover:-translate-y-0.5">
+              <svg aria-hidden="true" focusable="false" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              啟動官方倒數計時器
+            </a>
+            <a href="pages/parts.html" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 text-white font-bold backdrop-blur-sm transition">
+              <svg aria-hidden="true" focusable="false" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+              查詢合法馬達與主控盒
+            </a>
+          </div>
+        </div>
+
+        <!-- 右側視覺插圖與倒數看板 -->
+        <div class="lg:col-span-5 flex flex-col gap-4">
+          <!-- 主視覺 SVG 機關插圖卡片 -->
+          <div class="glass-card rounded-2xl p-5 shadow-2xl relative overflow-hidden">
+            <svg viewBox="0 0 420 210" class="w-full h-auto drop-shadow-md" role="img" aria-label="機關齒輪與綠色能源示意圖">
+              <defs>
+                <linearGradient id="gearGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#fde047" />
+                  <stop offset="100%" stop-color="#eab308" />
+                </linearGradient>
+                <linearGradient id="gearGreen" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#4ade80" />
+                  <stop offset="100%" stop-color="#16a34a" />
+                </linearGradient>
+                <linearGradient id="botBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#60a5fa" />
+                  <stop offset="100%" stop-color="#2563eb" />
+                </linearGradient>
+              </defs>
+              <!-- 軌道線 -->
+              <path d="M 30 165 L 140 165 Q 175 165 190 130 L 230 55 Q 245 30 280 30 L 385 30" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="6" stroke-linecap="round" stroke-dasharray="10 8" />
+              <!-- 大齒輪 (旋轉中) -->
+              <g class="animate-spin-slow" style="transform-origin: 110px 100px;">
+                <circle cx="110" cy="100" r="46" fill="url(#gearGold)" stroke="#ffffff" stroke-width="3" stroke-dasharray="14 10" />
+                <circle cx="110" cy="100" r="34" fill="#eab308" />
+                <circle cx="110" cy="100" r="14" fill="#064e3b" stroke="#fef08a" stroke-width="4" />
+                <circle cx="110" cy="75" r="5" fill="#064e3b" />
+                <circle cx="110" cy="125" r="5" fill="#064e3b" />
+                <circle cx="85" cy="100" r="5" fill="#064e3b" />
+                <circle cx="135" cy="100" r="5" fill="#064e3b" />
+              </g>
+              <!-- 綠能小齒輪 (反向旋轉) -->
+              <g class="animate-spin-slow-reverse" style="transform-origin: 175px 125px;">
+                <circle cx="175" cy="125" r="28" fill="url(#gearGreen)" stroke="#ffffff" stroke-width="2.5" stroke-dasharray="10 8" />
+                <circle cx="175" cy="125" r="20" fill="#15803d" />
+                <circle cx="175" cy="125" r="8" fill="#fef08a" />
+              </g>
+              <!-- 機器人小車示意 -->
+              <g transform="translate(260, 105)">
+                <rect x="0" y="20" width="96" height="44" rx="10" fill="url(#botBlue)" stroke="#ffffff" stroke-width="2.5" />
+                <rect x="18" y="4" width="60" height="22" rx="6" fill="#93c5fd" stroke="#ffffff" stroke-width="2" />
+                <circle cx="34" cy="15" r="4" fill="#0f172a" />
+                <circle cx="62" cy="15" r="4" fill="#0f172a" />
+                <circle cx="24" cy="68" r="14" fill="#1e293b" stroke="#cbd5e1" stroke-width="3" />
+                <circle cx="24" cy="68" r="5" fill="#facc15" />
+                <circle cx="72" cy="68" r="14" fill="#1e293b" stroke="#cbd5e1" stroke-width="3" />
+                <circle cx="72" cy="68" r="5" fill="#facc15" />
+                <!-- 天線 -->
+                <line x1="48" y1="4" x2="48" y2="-10" stroke="#fef08a" stroke-width="3" stroke-linecap="round" />
+                <circle cx="48" cy="-12" r="5" fill="#fde047" />
+              </g>
+              <!-- 滾動小球 -->
+              <circle cx="275" cy="30" r="10" fill="#ef4444" stroke="#ffffff" stroke-width="2.5" />
+              <circle cx="272" cy="27" r="3" fill="#fecaca" />
+              <!-- 標籤 -->
+              <text x="20" y="195" fill="#fef08a" font-size="13" font-weight="bold">STEAM × 科學原理 × 綠能科技</text>
+            </svg>
+          </div>
+
+          <!-- 倒數計時看板 -->
+          <div class="glass-card rounded-2xl p-6 text-center shadow-xl">
+            <div class="text-xs font-bold uppercase tracking-widest text-yellow-200 mb-1">
+              距離 2027 世界賽暨臺灣賽
+            </div>
+            <div class="flex items-baseline justify-center gap-2 my-1">
+              <span id="countdownDays" class="text-5xl sm:text-6xl font-black tracking-tight text-white">--</span>
+              <span class="text-xl font-bold text-emerald-200">天</span>
+            </div>
+            <div class="text-sm text-emerald-100/90">
+              2027/08/19（四）・桃園市立體育館（桃園巨蛋）
+            </div>
+            <div class="mt-3 pt-3 border-t border-white/20 flex items-center justify-center gap-4 text-xs text-emerald-50">
+              <span>線上報名：<strong class="text-yellow-300">2027/06/22 ~ 06/24</strong></span>
+              <span class="text-white/40">|</span>
+              <span>雙排名計分制</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 三大競賽項目訓練入口 (圖文卡片) -->
+    <section class="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
+        <div>
+          <span class="text-sm font-bold text-gm-700 tracking-wider uppercase">Competition Categories</span>
+          <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-1">三大競賽項目訓練專區</h2>
+          <p class="text-slate-600 mt-1">各組別皆內建 2027 最新主題規範與互動式模擬計分器</p>
+        </div>
+        <a href="pages/schedule.html" class="text-sm font-bold text-gm-700 hover:text-gm-900 inline-flex items-center gap-1">
+          檢視各組別報名資格與人數限制 →
+        </a>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-7">
+        <!-- GM 機關整合賽 -->
+        <article class="group bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col">
+          <!-- 視覺橫幅 SVG -->
+          <div class="h-44 bg-gradient-to-br from-gm-800 to-emerald-500 p-6 flex items-center justify-between relative overflow-hidden">
+            <div class="absolute -right-6 -bottom-6 w-36 h-36 opacity-25 group-hover:scale-110 transition-transform duration-500">
+              <svg aria-hidden="true" focusable="false" viewBox="0 0 100 100" fill="#ffffff"><circle cx="50" cy="50" r="38" stroke="#fff" stroke-width="14" stroke-dasharray="14 10" fill="none"/><circle cx="50" cy="50" r="14"/></svg>
+            </div>
+            <div class="relative z-10 text-white">
+              <span class="inline-block px-3 py-1 rounded-full bg-white/20 text-xs font-black tracking-wide mb-2">GM・GreenMech</span>
+              <h3 class="text-2xl font-black">機關整合賽</h3>
+              <p class="text-emerald-100 text-xs mt-1 font-medium">基礎組 (GM-B) / 進階組 (GM-A)</p>
+            </div>
+            <!-- 主題圖示：火箭與地球 -->
+            <div class="relative z-10 w-16 h-16 rounded-2xl bg-white/15 border border-white/30 flex items-center justify-center">
+              <svg aria-hidden="true" focusable="false" class="w-9 h-9 text-yellow-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z" />
+              </svg>
+            </div>
+          </div>
+          <div class="p-6 flex-1 flex flex-col">
+            <p class="text-sm text-slate-600 mb-4 leading-relaxed">
+              運用科學原理、綠色能源與機械結構完成關卡連動，展現團隊系統工程與英文表達能力。
+            </p>
+            <ul class="space-y-2.5 text-sm text-slate-700 mb-6 flex-1">
+              <li class="flex items-start gap-2">
+                <span class="text-gm-700 font-bold">✓</span>
+                <span><strong>基礎組：</strong>150×40cm・70 分鐘・彈力車定位任務</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-gm-700 font-bold">✓</span>
+                <span><strong>進階組：</strong>180×60cm・160 分鐘・4科學+3綠能+1創意</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-gm-700 font-bold">✓</span>
+                <span><strong>創意主題：</strong><span class="text-gm-800 font-bold">【太空天眼，環境守護戰】</span></span>
+              </li>
+            </ul>
+            <!-- 改為基礎/進階雙獨立連結 -->
+            <div class="grid grid-cols-2 gap-2.5">
+              <a href="pages/gm-basic.html" class="py-3 px-2 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-gm-900 font-bold text-center text-sm transition">
+                基礎組 (GM-B)
+              </a>
+              <a href="pages/gm-advanced.html" class="py-3 px-2 rounded-xl bg-gm-700 hover:bg-gm-800 text-white font-bold text-center text-sm transition shadow-sm">
+                進階組 (GM-A)
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- R4M 機器人任務賽 -->
+        <article class="group bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col">
+          <!-- 視覺橫幅 SVG -->
+          <div class="h-44 bg-gradient-to-br from-blue-900 to-r4m-600 p-6 flex items-center justify-between relative overflow-hidden">
+            <div class="absolute -right-6 -bottom-6 w-36 h-36 opacity-20 group-hover:scale-110 transition-transform duration-500">
+              <svg aria-hidden="true" focusable="false" viewBox="0 0 100 100" fill="#ffffff"><rect x="15" y="25" width="70" height="50" rx="12"/><circle cx="35" cy="50" r="8" fill="#1e3a8a"/><circle cx="65" cy="50" r="8" fill="#1e3a8a"/></svg>
+            </div>
+            <div class="relative z-10 text-white">
+              <span class="inline-block px-3 py-1 rounded-full bg-white/20 text-xs font-black tracking-wide mb-2">R4M・Robot For Mission</span>
+              <h3 class="text-2xl font-black">機器人任務賽</h3>
+              <p class="text-blue-100 text-xs mt-1 font-medium">基礎組 (R4M-B) / 進階組 (R4M-A)</p>
+            </div>
+            <div class="relative z-10 w-16 h-16 rounded-2xl bg-white/15 border border-white/30 flex items-center justify-center">
+              <svg aria-hidden="true" focusable="false" class="w-9 h-9 text-sky-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="3" y="11" width="18" height="10" rx="2" />
+                <circle cx="12" cy="5" r="2" />
+                <path d="M12 7v4M8 16h.01M16 16h.01" />
+              </svg>
+            </div>
+          </div>
+          <div class="p-6 flex-1 flex flex-col">
+            <p class="text-sm text-slate-600 mb-4 leading-relaxed">
+              結合遙控操作、micro:bit 循跡自主程式與 AI 影像辨識的多車協作高速任務挑戰。
+            </p>
+            <ul class="space-y-2.5 text-sm text-slate-700 mb-6 flex-1">
+              <li class="flex items-start gap-2">
+                <span class="text-r4m-700 font-bold">✓</span>
+                <span><strong>基礎組：</strong>【智能植物園】140×300cm・2 分鐘</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-r4m-700 font-bold">✓</span>
+                <span><strong>進階組：</strong>【AI 智高城】120×200cm・3 分鐘</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-r4m-700 font-bold">✓</span>
+                <span><strong>組裝規定：</strong>現場組裝含練習 2 小時（須拆散）</span>
+              </li>
+            </ul>
+            <!-- 改為基礎/進階雙獨立連結 -->
+            <div class="grid grid-cols-2 gap-2.5">
+              <a href="pages/r4m-basic.html" class="py-3 px-2 rounded-xl bg-blue-100 hover:bg-blue-200 text-blue-900 font-bold text-center text-sm transition">
+                基礎組 (植物園)
+              </a>
+              <a href="pages/r4m-advanced.html" class="py-3 px-2 rounded-xl bg-r4m-700 hover:bg-blue-800 text-white font-bold text-center text-sm transition shadow-sm">
+                進階組 (智高城)
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- GMJR 積木創客盃 -->
+        <article class="group bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col">
+          <!-- 視覺橫幅 SVG -->
+          <div class="h-44 bg-gradient-to-br from-rose-700 to-orange-500 p-6 flex items-center justify-between relative overflow-hidden">
+            <div class="absolute -right-6 -bottom-6 w-36 h-36 opacity-20 group-hover:scale-110 transition-transform duration-500">
+              <svg aria-hidden="true" focusable="false" viewBox="0 0 100 100" fill="#ffffff"><rect x="10" y="40" width="80" height="45" rx="8"/><rect x="22" y="24" width="22" height="16" rx="4"/><rect x="56" y="24" width="22" height="16" rx="4"/></svg>
+            </div>
+            <div class="relative z-10 text-white">
+              <span class="inline-block px-3 py-1 rounded-full bg-white/20 text-xs font-black tracking-wide mb-2">GMJR・GreenMech Jr.</span>
+              <h3 class="text-2xl font-black">積木創客盃</h3>
+              <p class="text-orange-100 text-xs mt-1 font-medium">科學小創客 / 程式小創客</p>
+            </div>
+            <div class="relative z-10 w-16 h-16 rounded-2xl bg-white/15 border border-white/30 flex items-center justify-center">
+              <svg aria-hidden="true" focusable="false" class="w-9 h-9 text-yellow-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2-1l-2-1m2 1v2.5M14 4l-2-1-2 1M4 7l2-1M4 7l2 1M4 7v2.5M12 21l-2-1m2 1l2-1m-2 1v-2.5M6 18l-2-1v-2.5M18 18l2-1v-2.5" />
+              </svg>
+            </div>
+          </div>
+          <div class="p-6 flex-1 flex flex-col">
+            <p class="text-sm text-slate-600 mb-4 leading-relaxed">
+              專為幼兒園大班至國小 4 年級設計，透過動手實作與邏輯程式解決生態守護難題。
+            </p>
+            <ul class="space-y-2.5 text-sm text-slate-700 mb-6 flex-1">
+              <li class="flex items-start gap-2">
+                <span class="text-gmjr-600 font-bold">✓</span>
+                <span><strong>科學組：</strong>【生態守護戰】#1261 零件上限</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-gmjr-600 font-bold">✓</span>
+                <span><strong>程式組：</strong>【山林守護者】6 分鐘現場挑戰</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-gmjr-600 font-bold">!</span>
+                <span><strong>2027 新規：</strong>程式組<strong class="text-gmjr-600">全面禁用 3C 產品</strong></span>
+              </li>
+            </ul>
+            <!-- 改為科學/程式雙獨立連結 -->
+            <div class="grid grid-cols-2 gap-2.5">
+              <a href="pages/gmjr-science.html" class="py-3 px-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-900 font-bold text-center text-sm transition">
+                科學小創客
+              </a>
+              <a href="pages/gmjr-code.html" class="py-3 px-2 rounded-xl bg-gmjr-600 hover:bg-red-700 text-white font-bold text-center text-sm transition shadow-sm">
+                程式小創客
+              </a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 雙賽制時程看板 (視覺化時間軸) -->
+    <section class="py-16 bg-white border-y border-slate-200 bg-light-grid">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-10">
+          <div>
+            <span class="text-sm font-bold text-emerald-700 tracking-wider uppercase">Timeline & Tracks</span>
+            <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-1">重要競賽期程與雙軌對照</h2>
+            <p class="text-slate-600 mt-1">切換檢視「臺灣／世界賽」與「新北區賽（比照世界賽）」重點資訊</p>
+          </div>
+          <!-- 雙軌切換按鈕 -->
+          <div role="tablist" aria-label="競賽期程" class="inline-flex flex-wrap bg-slate-200/80 p-1.5 rounded-xl gap-1 self-start">
+            <button type="button" id="tab-world" role="tab" aria-controls="track-world" aria-selected="true" tabindex="0" data-track="world" class="track-btn px-5 py-2.5 rounded-lg text-sm font-bold bg-white text-gm-800 shadow-sm transition">
+              🏆 臺灣／世界賽
+            </button>
+            <button type="button" id="tab-ntpc" role="tab" aria-controls="track-ntpc" aria-selected="false" tabindex="-1" data-track="ntpc" class="track-btn px-5 py-2.5 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 transition">
+              📍 新北區賽（比照世界賽）
+            </button>
+          </div>
+        </div>
+
+        <!-- 臺灣/世界賽時間軸 -->
+        <div id="track-world" role="tabpanel" aria-labelledby="tab-world" tabindex="0" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm border-t-4 border-t-emerald-600">
+            <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-black mb-3">01</div>
+            <div class="text-lg font-black text-slate-900">2027/05/12</div>
+            <div class="font-bold text-emerald-700 text-sm mb-2">區賽提報報名隊數</div>
+            <p class="text-xs text-slate-600 leading-relaxed">各縣市區賽承辦單位須於此日前提報報名隊數，以保留世界賽推薦名額。</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm border-t-4 border-t-emerald-600">
+            <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-black mb-3">02</div>
+            <div class="text-lg font-black text-slate-900">2027/06/14</div>
+            <div class="font-bold text-emerald-700 text-sm mb-2">提報推薦名單截止</div>
+            <p class="text-xs text-slate-600 leading-relaxed">逾期無法保留推薦名額；未受推薦隊伍可留意 5/31 官網自行報名公告。</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm border-t-4 border-t-blue-600">
+            <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center font-black mb-3">03</div>
+            <div class="text-lg font-black text-slate-900">06/22 ~ 06/24</div>
+            <div class="font-bold text-blue-700 text-sm mb-2">線上正式報名</div>
+            <p class="text-xs text-slate-600 leading-relaxed">所有隊伍皆須完成線上報名；7/12 前可修改報名資料或申請更換選手。</p>
+          </div>
+          <div class="bg-amber-50 rounded-2xl border border-amber-200 p-5 shadow-sm border-t-4 border-t-amber-500">
+            <div class="w-10 h-10 rounded-full bg-amber-200 text-amber-900 flex items-center justify-center font-black mb-3">★</div>
+            <div class="text-lg font-black text-amber-950">2027/08/19 (四)</div>
+            <div class="font-bold text-amber-800 text-sm mb-2">正式競賽日（桃園巨蛋）</div>
+            <p class="text-xs text-amber-900/80 leading-relaxed">世界賽與臺灣賽合併辦理，臺灣隊同一場成績同時採計世界與臺灣排名。</p>
+          </div>
+        </div>
+
+        <!-- 新北區賽對照 -->
+        <div id="track-ntpc" role="tabpanel" aria-labelledby="tab-ntpc" tabindex="0" hidden class="grid md:grid-cols-2 gap-6">
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex gap-4 items-start">
+            <div class="w-12 h-12 shrink-0 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+              <svg aria-hidden="true" focusable="false" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+            <div>
+              <h3 class="text-lg font-black text-slate-900">規則全面比照臺灣／世界賽簡章</h3>
+              <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
+                新北市機關王競賽規則比照 2027 臺灣世界賽辦理。建議平時校內培訓直接採用本站的 GM、R4M、GMJR 模擬計分器與官方倒數計時器進行高強度模擬賽。
+              </p>
+            </div>
+          </div>
+          <div class="bg-amber-50 rounded-2xl border border-amber-200 p-6 shadow-sm flex gap-4 items-start">
+            <div class="w-12 h-12 shrink-0 rounded-xl bg-amber-200 text-amber-900 flex items-center justify-center">
+              <svg aria-hidden="true" focusable="false" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
+            </div>
+            <div>
+              <h3 class="text-lg font-black text-amber-950">區賽推薦晉級名額上限</h3>
+              <p class="text-sm text-amber-900/80 mt-1.5 leading-relaxed">
+                依實際總隊伍數級距推薦：<strong>GM / GMJR-P</strong> 最高推薦 6 隊、<strong>R4M</strong> 最高推薦 8 隊、<strong>GMJR-S</strong> 最高推薦 10 隊。報名日期請以新北市教育局最新公告為準。
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 賽前必看檢錄與快捷工具 -->
+    <section class="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid lg:grid-cols-12 gap-6 items-stretch">
+        <!-- 檢錄提醒 -->
+        <div class="lg:col-span-7 bg-amber-50 border border-amber-200 rounded-2xl p-6 sm:p-8 flex flex-col justify-center">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 rounded-xl bg-amber-400 text-amber-950 flex items-center justify-center font-black">!</div>
+            <h3 class="text-xl font-black text-amber-950">現場檢錄與違規防呆提醒</h3>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-4 text-sm text-amber-900">
+            <div class="bg-white/70 rounded-xl p-4 border border-amber-200/60">
+              <strong class="block text-amber-950 mb-1">🧱 積木須完全拆散</strong>
+              鏈帶、未接馬達之氣壓水動軟管可不拆，其餘零件皆不得事前組裝入場。
+            </div>
+            <div class="bg-white/70 rounded-xl p-4 border border-amber-200/60">
+              <strong class="block text-amber-950 mb-1">🕗 08:00 管制進出</strong>
+              當日 08:00 後指導老師與家長不得進入 1F 會場，違規傳遞物品扣 5 分。
+            </div>
+            <div class="bg-white/70 rounded-xl p-4 border border-amber-200/60">
+              <strong class="block text-amber-950 mb-1">✈ 飛航模式規範</strong>
+              R4M 作為控制器之手機／平板須移除 SIM 卡或開啟飛航模式。
+            </div>
+            <div class="bg-white/70 rounded-xl p-4 border border-amber-200/60">
+              <strong class="block text-amber-950 mb-1">⚡ 電源安全上限</strong>
+              GM 單電池 &lt; 5V（串聯 ≤ 15V）；R4M-A 單主板額定電壓 ≤ 9V。
+            </div>
+          </div>
+        </div>
+
+        <!-- 快捷工具箱 -->
+        <div class="lg:col-span-5 bg-slate-900 text-white rounded-2xl p-6 sm:p-8 flex flex-col justify-between relative overflow-hidden">
+          <div class="absolute -right-10 -top-10 w-40 h-40 bg-emerald-500/20 rounded-full blur-2xl pointer-events-none"></div>
+          <div>
+            <span class="text-xs font-bold text-emerald-400 uppercase tracking-widest">Quick Access</span>
+            <h3 class="text-2xl font-black mt-1 mb-2">實戰訓練快捷入口</h3>
+            <p class="text-slate-400 text-sm mb-6">點擊直接前往現場訓練與檢錄最常使用的輔助頁面：</p>
+          </div>
+          <div class="space-y-3">
+            <a href="pages/tools.html" class="flex items-center justify-between p-4 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 transition">
+              <span class="font-bold text-sm">⏱ 多模式官方倒數計時器</span>
+              <span class="text-emerald-400">→</span>
+            </a>
+            <!-- 新增您的單項訓練網站連結 -->
+            <a href="pages/car-trainer.html" class="flex items-center justify-between p-4 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 transition">
+              <span class="font-bold text-sm">🎯 GM-B 彈力車落點練習器</span>
+              <span class="text-emerald-400">→</span>
+            </a>
+            <a href="pages/parts.html" class="flex items-center justify-between p-4 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 transition">
+              <span class="font-bold text-sm">⚙ 合法馬達・主控盒・感測器清單</span>
+              <span class="text-emerald-400">→</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 頁尾 -->
+  <footer class="bg-slate-950 text-slate-400 py-10 border-t border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="text-center sm:text-left">
+        <strong class="text-white font-bold">2027 世界機關王競賽訓練中心</strong>
+        <p class="text-xs mt-1">本網站為教學與模擬訓練使用，最新正式規定請以世界機關王協會官網公告為準。</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-5 text-sm">
+        <a href="pages/schedule.html" class="hover:text-white transition">賽事期程</a>
+        <a href="pages/tools.html" class="hover:text-white transition">倒數計時器</a>
+        <a href="pages/parts.html" class="hover:text-white transition">合法馬達查詢</a>
+        <a href="https://www.worldgreenmech.com/" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:text-emerald-300 font-semibold transition">官方網站 ↗</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 首頁互動腳本 -->
+  <script>
+(() => {
+  'use strict';
+  const menuButton = document.getElementById('mobileMenuBtn');
+  const menu = document.getElementById('mobileMenu');
+  const setMenu = (open, restoreFocus = false) => {
+    menu.classList.toggle('hidden', !open);
+    menuButton.setAttribute('aria-expanded', String(open));
+    menuButton.setAttribute('aria-label', open ? '關閉選單' : '開啟選單');
+    if (restoreFocus) menuButton.focus();
+  };
+  menuButton.addEventListener('click', () => setMenu(menuButton.getAttribute('aria-expanded') !== 'true'));
+  menu.addEventListener('click', event => {
+    if (event.target.closest('a')) setMenu(false);
+  });
+
+  const dropdowns = [...document.querySelectorAll('[data-dropdown]')];
+  const setDropdown = (dropdown, open) => {
+    dropdown.querySelector('button').setAttribute('aria-expanded', String(open));
+    dropdown.querySelector('[id]').hidden = !open;
+  };
+  dropdowns.forEach(dropdown => {
+    const button = dropdown.querySelector('button');
+    button.addEventListener('click', () => {
+      const open = button.getAttribute('aria-expanded') !== 'true';
+      dropdowns.forEach(item => setDropdown(item, item === dropdown && open));
+    });
+    dropdown.addEventListener('pointerenter', event => {
+      if (event.pointerType === 'mouse') setDropdown(dropdown, true);
+    });
+    dropdown.addEventListener('pointerleave', () => {
+      if (!dropdown.contains(document.activeElement)) setDropdown(dropdown, false);
+    });
+    dropdown.addEventListener('focusout', event => {
+      if (!dropdown.contains(event.relatedTarget)) setDropdown(dropdown, false);
+    });
+  });
+  document.addEventListener('click', event => {
+    if (!menu.contains(event.target) && !menuButton.contains(event.target)) setMenu(false);
+    dropdowns.forEach(item => {
+      if (!item.contains(event.target)) setDropdown(item, false);
+    });
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    if (menuButton.getAttribute('aria-expanded') === 'true') setMenu(false, true);
+    dropdowns.forEach(item => {
+      if (item.querySelector('button').getAttribute('aria-expanded') === 'true') {
+        if (item.contains(document.activeElement)) item.querySelector('button').focus();
+        setDropdown(item, false);
+      }
+    });
+  });
+  const desktop = window.matchMedia('(min-width: 1536px)');
+  desktop.addEventListener('change', () => {
+    setMenu(false);
+    dropdowns.forEach(item => setDropdown(item, false));
+  });
+
+  const tabs = [...document.querySelectorAll('.track-btn')];
+  const selectTrack = selected => {
+    tabs.forEach(tab => {
+      const active = tab === selected;
+      tab.setAttribute('aria-selected', String(active));
+      tab.tabIndex = active ? 0 : -1;
+      ['bg-white', 'text-gm-800', 'shadow-sm'].forEach(name => tab.classList.toggle(name, active));
+      tab.classList.toggle('text-slate-600', !active);
+      document.getElementById(tab.getAttribute('aria-controls')).hidden = !active;
+    });
+  };
+  tabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => selectTrack(tab));
+    tab.addEventListener('keydown', event => {
+      let next;
+      if (event.key === 'ArrowRight') next = (index + 1) % tabs.length;
+      else if (event.key === 'ArrowLeft') next = (index - 1 + tabs.length) % tabs.length;
+      else if (event.key === 'Home') next = 0;
+      else if (event.key === 'End') next = tabs.length - 1;
+      else return;
+      event.preventDefault();
+      selectTrack(tabs[next]);
+      tabs[next].focus();
+    });
+  });
+
+  const countdown = document.getElementById('countdownDays');
+  const targetTime = Date.parse('2027-08-19T08:00:00+08:00');
+  const updateCountdown = () => {
+    const days = Math.max(0, Math.ceil((targetTime - Date.now()) / 86400000));
+    countdown.textContent = String(days);
+    countdown.setAttribute('aria-label', days > 0 ? '距離競賽還有 ' + days + ' 天' : '競賽時間已到');
+  };
+  let timer;
+  const scheduleCountdown = () => {
+    clearInterval(timer);
+    updateCountdown();
+    if (!document.hidden && Date.now() < targetTime) timer = setInterval(updateCountdown, 60000);
+  };
+  document.addEventListener('visibilitychange', scheduleCountdown);
+  window.addEventListener('pageshow', scheduleCountdown);
+  scheduleCountdown();
+})();
+  </script>
+</body>
+</html>

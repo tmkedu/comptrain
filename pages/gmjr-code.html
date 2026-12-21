@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2027 GMJr. 程式小創客《山林守護者》｜比賽訓練網站</title>
+    <meta name="description" content="2027 世界機關王 GMJr. 程式小創客《山林守護者》完整比賽訓練網站：含導讀影片、規則解說、種子抽籤、30 卡接力路線規劃、得分試算與無 3C 列印題本。">
+    <!-- 載入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 載入 Inter 字型與繁體中文支援 -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+            background-color: #f1f5f9;
+        }
+        :focus-visible { outline: 3px solid #2563eb; outline-offset: 3px; }
+        input { min-width: 0; }
+        #mapContainer { overflow-x: auto; }
+        .map-grid {
+            display: grid;
+            grid-template-columns: 28px repeat(16, minmax(0, 1fr));
+            gap: 2px;
+            min-width: 640px;
+        }
+        .map-cell {
+            aspect-ratio: 1 / 1;
+            transition: all 0.15s ease;
+        }
+        .map-cell:hover {
+            transform: scale(1.04);
+            z-index: 10;
+            box-shadow: 0 0 0 2px #3b82f6;
+        }
+        /* 列印專用樣式（無 3C 訓練題本） */
+        @media print {
+            body {
+                background: white !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            .print-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+            .map-grid { min-width: 0; }
+            .map-cell { border: 1px solid #94a3b8 !important; }
+            header { position: static !important; }
+            #tab-trainer { display: grid !important; }
+            #tab-rules, #tab-video { display: none !important; }
+        }
+        .print-only { display: none; }
+        /* 自訂捲軸 */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+    <!-- 頂部導航與競賽計時器 -->
+    <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-30 no-print">
+        <div class="max-w-[1600px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <!-- 返回訓練中心首頁按鈕 -->
+                <a href="../index.html" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition" title="返回世界機關王訓練中心首頁">
+                    <span>←</span>
+                    <span class="hidden sm:inline">回首頁</span>
+                </a>
+                <div class="bg-emerald-500 text-slate-950 font-black px-2.5 py-1 rounded-lg text-sm tracking-wide">GMJR-P</div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-bold leading-tight">2027 程式小創客《山林守護者》</h1>
+                    <p class="text-xs text-slate-400">比賽訓練網站｜導讀影片・規則解說・30 指令路線規劃</p>
+                </div>
+            </div>
+
+            <!-- 網站主分頁切換 -->
+            <nav class="flex items-center gap-1 bg-slate-800 p-1 rounded-xl border border-slate-700" aria-label="主要功能選單">
+                <button onclick="switchMainTab('trainer')" id="nav-trainer" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white transition">🎯 實戰訓練</button>
+                <button onclick="switchMainTab('rules')" id="nav-rules" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white hover:bg-slate-700 transition">📖 規則解說</button>
+                <button onclick="switchMainTab('video')" id="nav-video" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white hover:bg-slate-700 transition">🎬 導讀影片</button>
+            </nav>
+
+            <!-- 三階段競賽倒數計時器 -->
+            <div class="flex items-center gap-2 bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-700">
+                <select id="timerPhase" aria-label="選擇倒數階段" class="bg-slate-900 text-xs font-medium text-emerald-400 px-2 py-1 rounded-lg border border-slate-700 focus:outline-none">
+                    <option value="900">賽前準備 (15:00)</option>
+                    <option value="120">移動轉場 (02:00)</option>
+                    <option value="360">正式競賽 (06:00)</option>
+                    <option value="180">加賽準備 (03:00)</option>
+                    <option value="120_pk">加賽挑戰 (02:00)</option>
+                </select>
+                <div id="timerDisplay" class="font-mono text-xl font-extrabold text-amber-400 w-16 text-center tracking-wider">15:00</div>
+                <button id="timerToggleBtn" onclick="toggleTimer()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition">開始</button>
+                <button onclick="resetTimer()" class="bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-medium px-2.5 py-1.5 rounded-lg transition">重設</button>
+            </div>
+
+            <!-- 快速功能按鈕 -->
+            <div class="flex items-center gap-2">
+                <button onclick="printWorkbook()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold px-3 py-2 rounded-lg flex items-center gap-1.5 transition shadow">
+                    <span>🖨️</span> 列印無 3C 題本
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ============================================================ -->
+    <!-- 分頁一：實戰訓練系統 (抽籤模擬 + 地圖規劃 + 30指令控管) -->
+    <!-- ============================================================ -->
+    <main id="tab-trainer" class="max-w-[1600px] w-full mx-auto p-3 sm:p-4 flex-1 grid grid-cols-1 xl:grid-cols-12 gap-4">
+
+        <!-- 左側控制面板：抽籤模擬器 + 得分試算 (3 cols) -->
+        <section class="xl:col-span-3 flex flex-col gap-4 no-print">
+            <!-- 模組一：任務五隨機抽籤器 -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="font-bold text-slate-800 flex items-center gap-1.5">
+                        <span>🎲</span> 任務五抽籤模擬器
+                    </h2>
+                    <span class="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-medium">44 取 16</span>
+                </div>
+
+                <!-- 種子碼控制 -->
+                <div class="flex gap-2 mb-3">
+                    <input type="text" id="seedInput" aria-label="盤面種子碼" maxlength="80" placeholder="輸入種子碼 (選填)" class="flex-1 text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-mono">
+                    <button onclick="runLottery(true)" class="shrink-0 bg-slate-800 hover:bg-slate-700 text-white px-3 rounded-lg text-xs font-medium transition">重現盤面</button>
+                </div>
+                <button onclick="runLottery(false)" class="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold py-2.5 rounded-xl shadow-md transition flex items-center justify-center gap-2 mb-2">
+                    <span>🔄</span> 隨機抽取新盤面
+                </button>
+                <button onclick="autoPlanOptimalRoute()" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-2 rounded-xl shadow-sm transition flex items-center justify-center gap-2 mb-3 text-xs">
+                    <span>✨</span> 自動規劃建議接力路線
+                </button>
+
+                <p class="text-[11px] text-slate-500 mb-3 leading-relaxed">練習用建議路線：未模擬障礙、夾取及放置機構。自動路線以取物、放物各 1 卡暫估，請依實際機構補足指令。</p>
+
+                <!-- 抽籤結果摘要 -->
+                <div id="lotteryResultCard" class="bg-slate-50 rounded-xl p-3 border border-slate-200 text-xs">
+                    <div class="flex justify-between items-center mb-1.5">
+                        <span class="text-slate-500 font-medium">抽出事件：</span>
+                        <span id="eventBadge" class="font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">尚未抽籤</span>
+                    </div>
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="text-slate-500">外來種 (紅積木)：</span>
+                        <span id="redCountText" class="font-bold text-rose-600">0 顆</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-slate-500">原生種 (綠積木)：</span>
+                        <span id="greenCountText" class="font-bold text-emerald-600">0 顆</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 模組三：即時得分計算與戰術看板 -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex-1 flex flex-col">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="font-bold text-slate-800 flex items-center gap-1.5">
+                        <span>🏆</span> 預期得分試算
+                    </h2>
+                    <button onclick="resetScores()" class="text-[11px] text-slate-400 hover:text-rose-500 transition">重置</button>
+                </div>
+
+                <!-- 總分顯示 -->
+                <div class="bg-slate-900 text-white rounded-xl p-3.5 mb-3 flex items-center justify-between">
+                    <div>
+                        <div class="text-[11px] text-slate-400">預估競賽總分</div>
+                        <div id="totalScoreDisplay" class="text-3xl font-black text-amber-400 leading-none mt-1">0</div>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-[11px] text-slate-400">總卡片數</div>
+                        <div id="totalCmdsDisplay" class="text-xl font-bold text-emerald-400 font-mono">0</div>
+                        <div id="cpValueDisplay" class="text-[10px] text-slate-300">CP值: 0.00 分/卡</div>
+                    </div>
+                </div>
+
+                <!-- 任務勾選清單 -->
+                <div class="space-y-2.5 text-xs overflow-y-auto pr-1 flex-1">
+                    <!-- 任務一 -->
+                    <div class="p-2.5 rounded-xl bg-blue-50/70 border border-blue-100">
+                        <div class="font-bold text-blue-900 mb-1.5 flex justify-between">
+                            <span>任務一：棲地復育大師</span>
+                            <span id="scoreT1" class="text-blue-700">0 / 25</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" class="t1-check accent-blue-600" onchange="calcScore()"> 設立保護區</label>
+                            <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" class="t1-check accent-blue-600" onchange="calcScore()"> 植物配置</label>
+                            <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" class="t1-check accent-blue-600" onchange="calcScore()"> 棲地營造</label>
+                            <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" class="t1-check accent-blue-600" onchange="calcScore()"> 水源管理</label>
+                        </div>
+                    </div>
+
+                    <!-- 任務二 -->
+                    <div class="p-2.5 rounded-xl bg-amber-50/70 border border-amber-100">
+                        <div class="font-bold text-amber-900 mb-1.5 flex justify-between">
+                            <span>任務二：生態旅遊 (紅黃藍)</span>
+                            <span id="scoreT2" class="text-amber-700">0 / 20</span>
+                        </div>
+                        <div class="flex gap-3">
+                            <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" class="t2-check accent-amber-600" onchange="calcScore()"> 部落A</label>
+                            <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" class="t2-check accent-amber-600" onchange="calcScore()"> 部落B</label>
+                            <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" class="t2-check accent-amber-600" onchange="calcScore()"> 部落C</label>
+                        </div>
+                    </div>
+
+                    <!-- 任務三 -->
+                    <div class="p-2.5 rounded-xl bg-purple-50/70 border border-purple-100">
+                        <div class="font-bold text-purple-900 mb-1.5 flex justify-between">
+                            <span>任務三：追緝盜獵者</span>
+                            <span id="scoreT3" class="text-purple-700">0 / 21</span>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" id="t3Red" class="accent-rose-600" onchange="calcScore()"> 紅基地 (7)</label>
+                            <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" id="t3Blue" class="accent-blue-600" onchange="calcScore()"> 藍基地 (7)</label>
+                            <label class="flex items-center gap-1 cursor-pointer" title="需先完成紅、藍基地卡才能解鎖"><input type="checkbox" id="t3Green" class="accent-emerald-600" onchange="calcScore()"> 綠基地升旗 (7)</label>
+                        </div>
+                        <p id="t3Warn" class="text-[10px] text-rose-600 mt-1 hidden">⚠️ 需先完成紅、藍基地卡才能解鎖綠基地卡！</p>
+                    </div>
+
+                    <!-- 任務四 -->
+                    <div class="p-2.5 rounded-xl bg-orange-50/70 border border-orange-100">
+                        <div class="font-bold text-orange-900 mb-1.5 flex justify-between">
+                            <span>任務四：對抗森林大火</span>
+                            <span id="scoreT4" class="text-orange-700">0 分</span>
+                        </div>
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <span>成功倒水次數 (+10)</span>
+                            <input type="number" id="t4Count" value="0" min="0" max="10" onchange="calcScore()" class="w-14 border border-orange-200 rounded px-1.5 py-0.5 text-center font-bold">
+                        </div>
+                        <div class="flex items-center justify-between gap-2 text-rose-700">
+                            <span>誤入/違規扣分 (-10)</span>
+                            <input type="number" id="t4Penalty" value="0" min="0" max="10" onchange="calcScore()" class="w-14 border border-rose-200 rounded px-1.5 py-0.5 text-center font-bold text-rose-600">
+                        </div>
+                    </div>
+
+                    <!-- 任務五 -->
+                    <div class="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-100">
+                        <div class="font-bold text-emerald-900 mb-1.5 flex justify-between">
+                            <span>任務五：消滅外來種 (比序第1)</span>
+                            <span id="scoreT5" class="text-emerald-700">0 / 80</span>
+                        </div>
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <span>正確分類 (+5)</span>
+                            <input type="number" id="t5Correct" value="0" min="0" max="16" onchange="calcScore()" class="w-14 border border-emerald-200 rounded px-1.5 py-0.5 text-center font-bold">
+                        </div>
+                        <div class="flex items-center justify-between gap-2 text-rose-700">
+                            <span>分類推錯 (-2)</span>
+                            <input type="number" id="t5Wrong" value="0" min="0" max="16" onchange="calcScore()" class="w-14 border border-rose-200 rounded px-1.5 py-0.5 text-center font-bold text-rose-600">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 同分比序提醒 -->
+                <div class="mt-3 pt-2 border-t border-slate-100 text-[10px] text-slate-500 leading-relaxed">
+                    <strong>同分比序：</strong>總分 &gt; 任務五 &gt; 任務四 &gt; 任務三 &gt; 任務一 &gt; 任務二<br>
+                    <span class="text-rose-600">※ 依官方補充規則，已取消提早結束與時間比序。</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 中央核心：16x8 互動網格地圖 (6 cols) -->
+        <section class="xl:col-span-6 flex flex-col gap-3">
+            <!-- 列印專用標題 -->
+            <div class="print-only mb-2">
+                <h2 class="text-xl font-bold text-center">2027 GMJr. 程式小創客《山林守護者》無 3C 紙本路線訓練單</h2>
+                <div class="flex justify-between text-xs mt-2 border-b pb-2">
+                    <span>隊伍：__________________</span>
+                    <span>事件：<strong id="printEventName">________</strong></span>
+                    <span>種子碼：<strong id="printSeed">________</strong></span>
+                    <span>日期：____/____/____</span>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3 sm:p-4 print-card">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3 no-print">
+                    <div class="flex items-center gap-2">
+                        <h2 class="font-bold text-slate-800">🗺️ 16×8 場地路線規劃畫布</h2>
+                        <span class="text-xs text-slate-400">點選相鄰格子自動計算指令</span>
+                    </div>
+                    <div class="flex items-center gap-1.5 text-[11px]">
+                        <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-rose-500 inline-block"></span>外來種</span>
+                        <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span>原生種</span>
+                        <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-amber-300 inline-block"></span>廊道</span>
+                    </div>
+                </div>
+
+                <!-- 互動地圖容器 -->
+                <div class="relative overflow-x-auto pb-2">
+                    <div id="mapContainer" class="relative select-none">
+                        <!-- 網格由 JS 動態生成 -->
+                    </div>
+                </div>
+
+                <!-- 地圖下方快速提示 -->
+                <div class="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 no-print">
+                    <div>目前選中趟次：<strong id="activeTripLabel" class="text-emerald-700">第 1 趟 (1號機)</strong></div>
+                    <div class="flex gap-2">
+                        <button onclick="clearCurrentTripPath()" class="text-rose-600 hover:underline font-medium">清除本趟路徑</button>
+                        <span>|</span>
+                        <button onclick="undoLastStep()" class="text-slate-600 hover:underline font-medium">復原上一步</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 列印專用：30 格紙本指令記錄欄 -->
+            <div class="print-only bg-white border border-slate-300 rounded-xl p-3 mt-2">
+                <h3 class="text-sm font-bold mb-2">📝 單趟 30 條指令手寫記錄欄（滿 30 條可故障取回換下一臺從 START 出發）</h3>
+                <div id="printCmdBoxes" class="grid grid-cols-10 gap-1 text-[10px]">
+                    <!-- 由 JS 生成 30 格 -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 右側面板：30 指令控管與多機接力排程 (3 cols) -->
+        <section class="xl:col-span-3 flex flex-col gap-4 no-print">
+            <!-- 單趟 30 指令上限監控 -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+                <div class="flex items-center justify-between mb-2">
+                    <h2 class="font-bold text-slate-800 flex items-center gap-1.5">
+                        <span>⚡</span> 30 指令預算控管
+                    </h2>
+                    <span id="cmdStatusBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">正常</span>
+                </div>
+
+                <!-- 進度條 -->
+                <div class="flex justify-between text-xs font-mono mb-1">
+                    <span class="text-slate-500">本趟已用指令</span>
+                    <span id="cmdCountText" class="font-bold text-slate-800">0 / 30</span>
+                </div>
+                <div class="w-full bg-slate-200 rounded-full h-3 overflow-hidden mb-3">
+                    <div id="cmdProgressBar" class="bg-emerald-500 h-3 rounded-full transition-all duration-200" style="width: 0%"></div>
+                </div>
+
+                <!-- 動作指令快加區 -->
+                <div class="mb-3">
+                    <div class="text-[11px] text-slate-500 mb-1.5 font-medium">附加動作指令：</div>
+                    <div class="grid grid-cols-2 gap-1.5 text-xs">
+                        <button onclick="addActionCmd('旋轉一圈 (左轉+數字4)')" class="bg-slate-100 hover:bg-blue-100 hover:text-blue-800 py-1.5 px-2 rounded-lg font-medium transition">🔄 旋轉一圈 (2卡)</button>
+                        <button onclick="addActionCmd('亮燈 (任務二)')" class="bg-slate-100 hover:bg-amber-100 hover:text-amber-800 py-1.5 px-2 rounded-lg font-medium transition">💡 發出燈光 (1卡)</button>
+                        <button onclick="addActionCmd('觸發基地卡 (執行函式)')" class="bg-slate-100 hover:bg-purple-100 hover:text-purple-800 py-1.5 px-2 rounded-lg font-medium transition">⭐ 觸發基地卡 (0卡)</button>
+                        <button onclick="addActionCmd('倒水/動作')" class="bg-slate-100 hover:bg-orange-100 hover:text-orange-800 py-1.5 px-2 rounded-lg font-medium transition">🚩 倒水/動作 (1卡)</button>
+                    </div>
+                </div>
+
+                <!-- 1205A-CN 獨立函式記憶體編輯槽 (0/15) -->
+                <div class="mb-3 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-[11px] font-bold text-slate-700">🧩 獨立函式槽 (不佔 30 卡)</span>
+                        <span id="funcCountBadge" class="text-[10px] font-mono font-bold text-indigo-700 bg-indigo-100 px-1.5 py-0.5 rounded">0 / 15</span>
+                    </div>
+                    <div class="flex gap-1 mb-2">
+                        <button onclick="selectFuncTab('red')" id="ftab-red" class="flex-1 text-[10px] font-bold py-1 rounded bg-rose-600 text-white transition">紅函式</button>
+                        <button onclick="selectFuncTab('blue')" id="ftab-blue" class="flex-1 text-[10px] font-bold py-1 rounded bg-slate-200 text-slate-700 transition">藍函式</button>
+                        <button onclick="selectFuncTab('green')" id="ftab-green" class="flex-1 text-[10px] font-bold py-1 rounded bg-slate-200 text-slate-700 transition">綠函式</button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-1 mb-1.5">
+                        <button onclick="addFuncCmd('警急事件燈光')" class="text-[10px] bg-white border border-slate-200 hover:bg-amber-50 rounded px-1.5 py-1">💡 閃燈</button>
+                        <button onclick="addFuncCmd('輸出齒輪順轉')" class="text-[10px] bg-white border border-slate-200 hover:bg-purple-50 rounded px-1.5 py-1">⚙️ 齒輪順轉</button>
+                        <button onclick="addFuncCmd('輸出齒輪逆轉')" class="text-[10px] bg-white border border-slate-200 hover:bg-purple-50 rounded px-1.5 py-1">⚙️ 齒輪逆轉</button>
+                        <button onclick="addFuncCmd('輸出齒輪暫停')" class="text-[10px] bg-white border border-slate-200 hover:bg-slate-100 rounded px-1.5 py-1">⏸ 齒輪暫停</button>
+                    </div>
+                    <div id="funcSeqList" class="text-[10px] font-mono text-slate-600 bg-white border border-slate-200 rounded p-1.5 max-h-16 overflow-y-auto space-y-0.5"></div>
+                </div>
+
+                <!-- 滿指令故障取回換車按鈕 -->
+                <button onclick="switchNextTripFaultReturn()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-2.5 px-3 rounded-xl shadow transition text-xs flex items-center justify-center gap-1.5">
+                    <span>🔁</span> 完成任務！故障取回並換車 (START)
+                </button>
+                <p class="text-[10px] text-slate-400 text-center mt-1.5">單程最大化：不需折返 START，由下一臺接力出發</p>
+            </div>
+
+            <!-- 多機接力趟次清單 -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex-1 flex flex-col">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="font-bold text-slate-800 flex items-center gap-1.5">
+                        <span>🤖</span> 多機接力排程
+                    </h2>
+                    <button onclick="addNewTrip()" class="text-xs bg-slate-800 hover:bg-slate-700 text-white px-2.5 py-1 rounded-lg font-medium transition">+ 新增趟次</button>
+                </div>
+
+                <!-- 趟次標籤列表 -->
+                <div id="tripTabs" class="space-y-2 max-h-48 overflow-y-auto pr-1 mb-3">
+                    <!-- JS 動態生成 -->
+                </div>
+
+                <!-- 本趟指令序列檢視 -->
+                <div class="border-t border-slate-100 pt-3 flex-1 flex flex-col">
+                    <div class="text-xs font-bold text-slate-600 mb-2 flex justify-between">
+                        <span>目前趟次指令明細 (圖卡)</span>
+                        <span id="tripRobotTag" class="text-emerald-600">1號機</span>
+                    </div>
+                    <div id="cmdSequenceList" class="bg-slate-50 rounded-xl p-2.5 border border-slate-200 text-xs font-mono space-y-1 max-h-56 overflow-y-auto flex-1">
+                        <div class="text-slate-400 text-center py-6">請點選地圖上的相鄰格子<br>規劃機器人路線</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ============================================================ -->
+    <!-- 分頁二：規則解說專區 -->
+    <!-- ============================================================ -->
+    <section id="tab-rules" class="hidden max-w-6xl w-full mx-auto p-4 sm:p-6 flex-1 space-y-6 no-print">
+        <div class="bg-gradient-to-r from-emerald-700 to-teal-700 text-white rounded-3xl p-6 shadow-md">
+            <h2 class="text-2xl font-black mb-2">📖 2027 GMJr. 程式小創客《山林守護者》規則解說</h2>
+            <p class="text-emerald-100 text-sm">掌握五大任務得分關鍵、無 3C 規範與 1205A-CN 邏輯程式卡上限，擬定最高效率的接力戰術。</p>
+        </div>
+
+        <!-- 核心規範卡片 -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-rose-200">
+                <div class="text-rose-600 font-black text-base mb-2 flex items-center gap-2"><span>🚫</span> 禁止 3C 入場</div>
+                <p class="text-xs text-slate-600 leading-relaxed">自 2027 年起，比賽現場<strong>全面禁止攜帶平板、筆電、電子錶</strong>等任何電子產品，違者取消參賽資格。請善用本網站「列印無 3C 題本」進行離線演練。</p>
+            </div>
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-amber-200">
+                <div class="text-amber-600 font-black text-base mb-2 flex items-center gap-2"><span>🤖</span> 尺寸與多機接力</div>
+                <p class="text-xs text-slate-600 leading-relaxed">至多可準備 <strong>3 臺機器人</strong>（展開後須 ≤ 15×15 cm），場上同時僅 1 臺運作。走滿 30 指令完成任務後，可依<strong>故障方式取回</strong>，由下一臺從 <code>START</code> 接力出發。</p>
+            </div>
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-blue-200">
+                <div class="text-blue-600 font-black text-base mb-2 flex items-center gap-2"><span>⏱️</span> 競賽時程與比序</div>
+                <p class="text-xs text-slate-600 leading-relaxed"><strong>15 分準備 → 2 分轉場（移動物品至賽道外）→ 6 分正式挑戰</strong>（不可提早結束）。<br>同分比序：<strong>總分 &gt; 任務五 &gt; 任務四 &gt; 任務三 &gt; 任務一 &gt; 任務二</strong>（不列時間比序）。</p>
+            </div>
+        </div>
+
+        <!-- 2027 官方規則補充（最新修正） -->
+        <div class="bg-amber-50 rounded-2xl p-5 shadow-sm border-2 border-amber-300">
+            <h3 class="font-black text-amber-900 text-base mb-3 flex items-center gap-2">
+                <span>📢</span> 2027 GMJr. 程式小創客 — 官方規則補充
+            </h3>
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+                <ol class="lg:col-span-7 space-y-2.5 text-xs text-amber-950 leading-relaxed list-decimal pl-5">
+                    <li><strong>取消提早結束規定：</strong>為避免競賽時年紀小的選手表達不清，取消競賽時間 6 分鐘可以提早結束的規定（亦<strong>不列入同分比序</strong>）。</li>
+                    <li><strong>統一 2 分鐘移動物品：</strong>為確保比賽之公平性，選手統一有 <strong>2 分鐘</strong> 的時間將準備區物品移動至賽道地圖外擺放。</li>
+                    <li><strong>每次上場前須檢驗尺寸盒：</strong>6 分鐘競賽時，<strong>任何一隻機器人每次需上場前</strong>，均須進入尺寸盒中檢驗尺寸後才能上場（尺寸盒請參考右圖），不符規定的機器人不得上場。如因超過規定尺寸需調整，可於闖關時間中的六分鐘內調整，<strong>複驗合格後方可上場</strong>。</li>
+                </ol>
+                <div class="lg:col-span-5 bg-white rounded-xl p-3 border border-amber-200 shadow-sm text-center">
+                    <img
+                        src="https://www.worldgreenmech.com/about/_media/7b58d49a3b7388b43df62cfc.jpg"
+                        alt="2027 GMJr. 程式小創客機器人尺寸檢驗盒參考圖"
+                        class="w-full h-auto rounded-lg object-contain mx-auto max-h-60"
+                        onerror="this.onerror=null; this.src='https://placehold.co/400x300/fef3c7/92400e?text=尺寸盒圖片載入失敗';"
+                    >
+                    <div class="mt-2 flex items-center justify-between text-[11px] text-slate-500">
+                        <span>官方尺寸檢驗盒參考圖</span>
+                        <a href="https://www.worldgreenmech.com/about/_media/7b58d49a3b7388b43df62cfc.jpg" target="_blank" rel="noopener noreferrer" class="text-amber-700 font-bold hover:underline">↗ 開啟原圖</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 五大任務得分一覽表 -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="bg-slate-900 text-white px-5 py-3 font-bold text-sm">🏆 五大任務得分一覽表</div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-xs text-left border-collapse">
+                    <thead class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                        <tr>
+                            <th class="px-4 py-3 font-bold">任務名稱</th>
+                            <th class="px-4 py-3 font-bold">目標說明</th>
+                            <th class="px-4 py-3 font-bold">得分規則</th>
+                            <th class="px-4 py-3 font-bold">滿分</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        <tr>
+                            <td class="px-4 py-3 font-bold text-blue-800">任務一：棲地復育大師</td>
+                            <td class="px-4 py-3">前往設立保護區、植物配置、棲地營造、水源管理</td>
+                            <td class="px-4 py-3">每區旋轉一圈 +5 分；四區全完成額外 +5 分</td>
+                            <td class="px-4 py-3 font-black">25 分</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-3 font-bold text-amber-800">任務二：推廣生態旅遊</td>
+                            <td class="px-4 py-3">依序前往原民部落 A、B、C 區</td>
+                            <td class="px-4 py-3">依序發出紅/黃/藍光：1區5分 / 2區12分 / 3區20分</td>
+                            <td class="px-4 py-3 font-black">20 分</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-3 font-bold text-purple-800">任務三：追緝非法盜獵者</td>
+                            <td class="px-4 py-3">先完成紅、藍基地卡，才能解鎖綠基地卡</td>
+                            <td class="px-4 py-3">紅/藍各 (燈光2 + 捶打5)；綠 (綠燈2 + 升旗5)</td>
+                            <td class="px-4 py-3 font-black">21 分</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-3 font-bold text-orange-800">任務四：對抗森林大火</td>
+                            <td class="px-4 py-3">從水源補給處取積木倒入森林大火區</td>
+                            <td class="px-4 py-3">成功倒水每次 +10 分；未帶水誤入每次 -10 分</td>
+                            <td class="px-4 py-3 font-black">可重複</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-3 font-bold text-emerald-800">任務五：消滅外來種</td>
+                            <td class="px-4 py-3">賽前抽籤 44 取 16（保育有成 / 外來入侵）</td>
+                            <td class="px-4 py-3">紅推看守所、綠推保育所，每顆正確 +5 分、推錯 -2 分</td>
+                            <td class="px-4 py-3 font-black">80 分</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 1205A-CN 邏輯程式卡與除錯指南 -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+            <h3 class="font-bold text-slate-800 text-base mb-3">🧩 1205A-CN 指令卡與實戰壓縮技巧</h3>
+            <ul class="space-y-2 text-xs text-slate-700 leading-relaxed list-disc pl-5">
+                <li><strong>主程式 30 張上限：</strong>單一主程式最多記錄 30 張指令卡（不含起點卡與終點卡）。</li>
+                <li><strong>數字卡 (1–9) 壓縮術：</strong>連續前進 4 格可改排「前進卡 + 數字卡 4」（僅佔 2 張卡）。<strong>注意：不可連續放兩張數字卡，否則機器人會閃紅橘燈報錯！</strong></li>
+                <li><strong>獨立函式槽 (0/15)：</strong>紅、藍、綠函式各自獨立於主程式 30 張之外，最多可放 15 張卡。前進／後退不可放入函式；輸出齒輪卡僅限函式內使用。</li>
+                <li><strong>起點地圖卡自由轉向：</strong>出發前可直接旋轉起點地圖卡面向第一步方向，直接前進，省下開頭的左轉或右轉卡。</li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- 分頁三：導讀影片專區 -->
+    <!-- ============================================================ -->
+    <section id="tab-video" class="hidden max-w-5xl w-full mx-auto p-4 sm:p-6 flex-1 space-y-5 no-print">
+        <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="p-5 sm:p-6 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-xl font-black text-slate-900">🎬 GMJr. 程式小創客《山林守護者》導讀影片</h2>
+                    <p class="text-xs text-slate-500 mt-1">先透過影片認識場地配置、五大任務流程與讀卡技巧，再切換至「實戰訓練」開始抽籤練習。</p>
+                </div>
+                <a href="https://www.youtube.com/watch?v=u5A_ojac-YU" target="_blank" rel="noopener noreferrer" class="bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold px-4 py-2 rounded-xl shadow transition flex items-center gap-1.5">
+                    <span>↗</span> 在 YouTube 觀看
+                </a>
+            </div>
+            <!-- 響應式 16:9 YouTube 播放器 -->
+            <div class="relative w-full bg-slate-950" style="padding-top: 56.25%;">
+                <iframe
+                    class="absolute inset-0 w-full h-full"
+                    src="https://www.youtube.com/embed/u5A_ojac-YU"
+                    title="2027 GMJr. 程式小創客導讀影片"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    referrerpolicy="strict-origin-when-cross-origin"
+                    allowfullscreen>
+                </iframe>
+            </div>
+        </div>
+
+        <!-- 觀看重點檢核清單 -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+            <h3 class="font-bold text-slate-800 text-sm mb-3">✅ 影片學習重點檢核</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-slate-700">
+                <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                    <input type="checkbox" class="accent-emerald-600 w-4 h-4">
+                    <span>了解場地 16×8 座標與生態廊道位置</span>
+                </label>
+                <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                    <input type="checkbox" class="accent-emerald-600 w-4 h-4">
+                    <span>掌握五大任務的得分條件與扣分禁忌</span>
+                </label>
+                <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                    <input type="checkbox" class="accent-emerald-600 w-4 h-4">
+                    <span>學會 1205A-CN 數字卡壓縮與函式卡用法</span>
+                </label>
+                <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                    <input type="checkbox" class="accent-emerald-600 w-4 h-4">
+                    <span>熟悉滿 30 指令後「故障取回換車」接力戰術</span>
+                </label>
+            </div>
+        </div>
+    </section>
+
+    <!-- 簡易訊息提示框 (取代 alert) -->
+    <div id="toast" role="status" aria-live="polite" class="fixed bottom-5 right-5 bg-slate-900 text-white text-xs font-bold px-4 py-3 rounded-xl shadow-xl transform translate-y-20 opacity-0 transition-all duration-300 z-50 no-print"></div>
+
+    <script>
+        'use strict';
+
+        // 固定元素與計分欄位僅查詢一次。
+        const elements = Object.fromEntries(
+            Array.from(document.querySelectorAll('[id]'), element => [element.id, element])
+        );
+        const numberInputs = document.querySelectorAll('input[type="number"]');
+        const task1Inputs = Array.from(document.querySelectorAll('.t1-check'));
+        const task2Inputs = Array.from(document.querySelectorAll('.t2-check'));
+        const scoreCheckboxes = document.querySelectorAll('.t1-check, .t2-check, #t3Red, #t3Blue, #t3Green');
+        function setText(element, value) {
+            const text = String(value);
+            if (element.textContent !== text) element.textContent = text;
+        }
+
+        // ============================================================
+        // 0. 網站分頁切換與列印控制
+        // ============================================================
+        function switchMainTab(tab) {
+            const tabs = ['trainer', 'rules', 'video'];
+            tabs.forEach(t => {
+                const section = elements[`tab-${t}`];
+                const btn = elements[`nav-${t}`];
+                if (t === tab) {
+                    section.classList.remove('hidden');
+                    btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white transition';
+                } else {
+                    section.classList.add('hidden');
+                    btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white hover:bg-slate-700 transition';
+                }
+            });
+        }
+
+        function printWorkbook() {
+            switchMainTab('trainer');
+            setTimeout(() => window.print(), 100);
+        }
+
+        // ============================================================
+        // 1. 場地定義 (16 列 A-P × 8 行 1-8)
+        // ============================================================
+        const COLS = ['A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P'];
+        const ROWS = [1,2,3,4,5,6,7,8];
+
+        // 生態廊道 44 格合法抽籤座標（中央區域）
+        const CORRIDOR_CELLS = [
+            'D3','E3','F3','G3','H3','I3','J3','K3','L3','M3',
+            'D4','E4','F4','G4','H4','I4','J4','K4','L4','M4',
+            'D5','E5','F5','G5','H5','I5','J5','K5','L5','M5',
+            'D6','E6','F6','G6','H6','I6','J6','K6','L6','M6',
+            'E2','F2','K2','L2'
+        ];
+
+        const corridorSet = new Set(CORRIDOR_CELLS);
+
+        // 特殊功能區標籤與樣式
+        const ZONES = {
+            'G8': { label: 'START', bg: 'bg-emerald-600 text-white font-black' },
+            'B1': { label: '基地-綠', bg: 'bg-emerald-200 text-emerald-900 font-bold' },
+            'F3': { label: '基地-紅', bg: 'bg-rose-200 text-rose-900 font-bold' },
+            'N1': { label: '基地-藍', bg: 'bg-blue-200 text-blue-900 font-bold' },
+            'D1': { label: '看守所', bg: 'bg-rose-100 text-rose-800 border-rose-300' },
+            'M7': { label: '看守所', bg: 'bg-rose-100 text-rose-800 border-rose-300' },
+            'K1': { label: '保育所', bg: 'bg-teal-100 text-teal-800 border-teal-300' },
+            'D7': { label: '保育所', bg: 'bg-teal-100 text-teal-800 border-teal-300' },
+            'G1': { label: '大火區', bg: 'bg-orange-400 text-white font-bold' },
+            'H1': { label: '大火區', bg: 'bg-orange-400 text-white font-bold' },
+            'B8': { label: '水源補', bg: 'bg-sky-200 text-sky-900 font-bold' },
+            'O8': { label: '水源補', bg: 'bg-sky-200 text-sky-900 font-bold' },
+            'A3': { label: '保護區', bg: 'bg-indigo-100 text-indigo-800' },
+            'L2': { label: '植物配', bg: 'bg-indigo-100 text-indigo-800' },
+            'F7': { label: '棲地營', bg: 'bg-indigo-100 text-indigo-800' },
+            'N5': { label: '水源管', bg: 'bg-indigo-100 text-indigo-800' },
+            'I2': { label: '部落A', bg: 'bg-amber-200 text-amber-900 font-bold' },
+            'B6': { label: '部落B', bg: 'bg-amber-200 text-amber-900 font-bold' },
+            'P7': { label: '部落C', bg: 'bg-amber-200 text-amber-900 font-bold' },
+        };
+
+        // 狀態管理
+        let lotteryData = { event: '', seed: '', blocks: {} };
+        let trips = [
+            { id: 1, robot: '1號機', color: '#2563eb', path: ['G8'], cmds: [] }
+        ];
+        let activeTripIndex = 0;
+
+        // 1205A-CN 獨立函式記憶體 (紅/藍/綠，各上限 15 張卡，不含前進/後退)
+        let funcMemory = {
+            red: ['紅光/警急閃燈', '輸出齒輪順轉', '輸出齒輪暫停', '輸出齒輪逆轉'],
+            blue: ['藍光閃燈', '輸出齒輪順轉', '輸出齒輪暫停', '輸出齒輪逆轉'],
+            green: ['綠燈', '輸出齒輪順轉 (升旗)']
+        };
+        let activeFuncTab = 'red';
+
+        // 計時器狀態
+        let timerInterval = null;
+        let timerRemaining = 900;
+        let timerDeadline = 0;
+
+        // ============================================================
+        // 2. 初始化與地圖渲染
+        // ============================================================
+        window.onload = function () {
+            const printBoxes = elements.printCmdBoxes;
+            if (printBoxes) {
+                let boxesHtml = '';
+                for (let i = 1; i <= 30; i++) {
+                    boxesHtml += `<div class="border border-slate-400 h-10 p-0.5 text-slate-400">${i}</div>`;
+                }
+                printBoxes.innerHTML = boxesHtml;
+            }
+            renderMap();
+            renderTripUI();
+            runLottery(false);
+        };
+
+        function renderMap() {
+            const container = elements.mapContainer;
+            const currentTrip = trips[activeTripIndex];
+            const firstPathIndex = new Map();
+            currentTrip.path.forEach((coord, index) => {
+                if (!firstPathIndex.has(coord)) firstPathIndex.set(coord, index);
+            });
+            let html = '<div class="map-grid">';
+            html += '<div class="flex items-center justify-center text-[10px] font-bold text-slate-400">XY</div>';
+            COLS.forEach(col => {
+                html += `<div class="flex items-center justify-center text-xs font-bold text-slate-500 py-1">${col}</div>`;
+            });
+
+            ROWS.forEach(row => {
+                html += `<div class="flex items-center justify-center text-xs font-bold text-slate-500">${row}</div>`;
+                COLS.forEach(col => {
+                    const coord = `${col}${row}`;
+                    const zone = ZONES[coord];
+                    const isCorridor = corridorSet.has(coord);
+                    const block = lotteryData.blocks[coord];
+
+                    let cellClass = 'bg-slate-50 border border-slate-200';
+                    if (isCorridor) cellClass = 'bg-amber-50 border border-amber-200';
+                    if (zone) cellClass = `${zone.bg} border border-slate-300`;
+
+                    const stepIdx = firstPathIndex.get(coord) ?? -1;
+                    let pathBadge = '';
+                    if (stepIdx !== -1) {
+                        pathBadge = `<span class="absolute -top-1 -right-1 w-4 h-4 rounded-full text-[9px] font-black text-white flex items-center justify-center shadow" style="background:${currentTrip.color}">${stepIdx}</span>`;
+                    }
+
+                    let blockDot = '';
+                    if (block === 'red') {
+                        blockDot = `<span class="w-4 h-4 rounded-full bg-rose-500 border-2 border-white shadow-sm absolute bottom-0.5 right-0.5" title="外來種 (紅)"></span>`;
+                    } else if (block === 'green') {
+                        blockDot = `<span class="w-4 h-4 rounded-full bg-emerald-500 border-2 border-white shadow-sm absolute bottom-0.5 right-0.5" title="原生種 (綠)"></span>`;
+                    }
+
+                    html += `
+                        <button onclick="onCellClick('${coord}')" type="button" aria-label="${coord}${zone ? ' ' + zone.label : ''}${block ? ' ' + (block === 'red' ? '紅積木' : '綠積木') : ''}" class="map-cell relative rounded-md p-0.5 flex flex-col items-center justify-center text-center cursor-pointer ${cellClass}">
+                            <span class="text-[8px] opacity-60 leading-none absolute top-0.5 left-0.5">${coord}</span>
+                            ${zone ? `<span class="text-[9px] sm:text-[10px] leading-tight mt-1">${zone.label}</span>` : ''}
+                            ${blockDot}
+                            ${pathBadge}
+                        </button>
+                    `;
+                });
+            });
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        // ============================================================
+        // 3. 隨機抽籤器（支援種子碼）
+        // ============================================================
+        function seededRandom(seed) {
+            let h = 2166136261 >>> 0;
+            for (let i = 0; i < seed.length; i++) {
+                h ^= seed.charCodeAt(i);
+                h = Math.imul(h, 16777619);
+            }
+            return function() {
+                h += h << 13; h ^= h >>> 7;
+                h += h << 3;  h ^= h >>> 17;
+                h += h << 5;
+                return (h >>> 0) / 4294967296;
+            };
+        }
+
+        function runLottery(useInputSeed) {
+            let seed = useInputSeed ? elements.seedInput.value.trim() : '';
+            if (!seed) {
+                seed = Math.random().toString(36).substring(2, 8).toUpperCase();
+                elements.seedInput.value = seed;
+            }
+            const rng = seededRandom(seed);
+
+            const isConservation = rng() < 0.5;
+            const eventName = isConservation ? '保育有成' : '外來入侵';
+            const redCount = isConservation ? 6 : 10;
+            const greenCount = isConservation ? 10 : 6;
+
+            const pool = [...CORRIDOR_CELLS];
+            for (let i = pool.length - 1; i > 0; i--) {
+                const j = Math.floor(rng() * (i + 1));
+                [pool[i], pool[j]] = [pool[j], pool[i]];
+            }
+            const picked = pool.slice(0, 16);
+
+            const blocks = {};
+            picked.forEach((coord, idx) => {
+                blocks[coord] = idx < redCount ? 'red' : 'green';
+            });
+
+            lotteryData = { event: eventName, seed, blocks };
+
+            const badge = elements.eventBadge;
+            setText(badge, eventName);
+            badge.className = isConservation
+                ? 'font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800'
+                : 'font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800';
+            setText(elements.redCountText, `${redCount} 顆`);
+            setText(elements.greenCountText, `${greenCount} 顆`);
+
+            setText(elements.printEventName, eventName);
+            setText(elements.printSeed, seed);
+
+            autoPlanOptimalRoute();
+        }
+
+        // ============================================================
+        // 3.5 自動建議路線規劃演算法 (貪婪最近鄰 + 30 指令自動換車)
+        // ============================================================
+        function parseCoord(c) {
+            return { col: COLS.indexOf(c[0]), row: parseInt(c.slice(1)) };
+        }
+
+        function buildStepMoves(fromCoord, toCoord) {
+            const p1 = parseCoord(fromCoord);
+            const p2 = parseCoord(toCoord);
+            let curCol = p1.col;
+            let curRow = p1.row;
+            const path = [];
+            const cmds = [];
+
+            while (curCol !== p2.col) {
+                const nextCol = curCol + (p2.col > curCol ? 1 : -1);
+                const dir = p2.col > curCol ? 'E' : 'W';
+                const coord = `${COLS[nextCol]}${curRow}`;
+                path.push(coord);
+                cmds.push(`STEP:${dir}:${coord}`);
+                curCol = nextCol;
+            }
+            while (curRow !== p2.row) {
+                const nextRow = curRow + (p2.row > curRow ? 1 : -1);
+                const dir = p2.row > curRow ? 'S' : 'N';
+                const coord = `${COLS[curCol]}${nextRow}`;
+                path.push(coord);
+                cmds.push(`STEP:${dir}:${coord}`);
+                curRow = nextRow;
+            }
+            return { path, cmds };
+        }
+
+        // 1205A-CN 指令卡自動壓縮器：起點地圖卡直接轉向第一步方向
+        function compressCommands(rawCmds) {
+            const DIRS = ['N', 'E', 'S', 'W'];
+            const DIR_LABELS = { N: '上 ↑', E: '右 →', S: '下 ↓', W: '左 ←' };
+            const firstStep = rawCmds.find(cmd => cmd.startsWith('STEP:'));
+            const startHeading = firstStep ? firstStep.split(':')[1] : 'N';
+            let heading = startHeading;
+            const cards = [];
+
+            const expanded = [];
+            for (const cmd of rawCmds) {
+                if (cmd.startsWith('STEP:')) {
+                    const targetDir = cmd.split(':')[1];
+                    const curIdx = DIRS.indexOf(heading);
+                    const tgtIdx = DIRS.indexOf(targetDir);
+                    const diff = (tgtIdx - curIdx + 4) % 4;
+                    if (diff === 1) {
+                        expanded.push('TURN_R');
+                    } else if (diff === 3) {
+                        expanded.push('TURN_L');
+                    } else if (diff === 2) {
+                        expanded.push('TURN_R', 'TURN_R');
+                    }
+                    heading = targetDir;
+                    expanded.push('FWD');
+                } else {
+                    expanded.push(cmd);
+                }
+            }
+
+            let i = 0;
+            while (i < expanded.length) {
+                const tok = expanded[i];
+                if (tok === 'FWD' || tok === 'TURN_L' || tok === 'TURN_R') {
+                    let count = 1;
+                    while (i + count < expanded.length && expanded[i + count] === tok && count < 9) {
+                        count++;
+                    }
+                    const meta = tok === 'FWD'
+                        ? { type: 'fwd', icon: '⬆️', label: '前進', cls: 'bg-sky-500 text-white border-sky-600' }
+                        : tok === 'TURN_L'
+                        ? { type: 'turnL', icon: '↺', label: '左轉', cls: 'bg-teal-500 text-white border-teal-600' }
+                        : { type: 'turnR', icon: '↻', label: '右轉', cls: 'bg-indigo-500 text-white border-indigo-600' };
+
+                    if (count === 1) {
+                        cards.push({ ...meta, num: null, cost: 1, rawCount: 1 });
+                    } else {
+                        cards.push({ ...meta, num: count, cost: 2, rawCount: count });
+                    }
+                    i += count;
+                } else if (tok.includes('旋轉一圈')) {
+                    cards.push({ type: 'turnL', icon: '↺', label: '左轉', num: 4, cost: 2, rawCount: 1, cls: 'bg-teal-500 text-white border-teal-600' });
+                    i++;
+                } else if (tok.includes('觸發基地卡')) {
+                    cards.push({ type: 'base', icon: '⭐', label: '基地函式', num: null, cost: 0, rawCount: 1, cls: 'bg-purple-500 text-white border-purple-600' });
+                    i++;
+                } else {
+                    const cleanLabel = tok.replace('動作：', '');
+                    cards.push({ type: 'action', icon: '💡', label: cleanLabel, num: null, cost: 1, rawCount: 1, cls: 'bg-amber-400 text-slate-900 border-amber-500' });
+                    i++;
+                }
+            }
+            const totalCost = cards.reduce((sum, c) => sum + c.cost, 0);
+            return { cards, totalCost, startHeadingLabel: DIR_LABELS[startHeading] };
+        }
+
+        function stepVariants(from, to) {
+            const horizontal = buildStepMoves(from, to);
+            const corner = `${from[0]}${parseCoord(to).row}`;
+            const a = buildStepMoves(from, corner);
+            const b = buildStepMoves(corner, to);
+            return [horizontal, { path: [...a.path, ...b.path], cmds: [...a.cmds, ...b.cmds] }];
+        }
+
+        function autoPlanOptimalRoute() {
+            // 每次規劃只快取本次盤面的路徑片段，不保留跨盤面狀態。
+            const variantCache = new Map();
+            const getVariants = (from, to) => {
+                const key = from + ':' + to;
+                if (!variantCache.has(key)) variantCache.set(key, stepVariants(from, to));
+                return variantCache.get(key);
+            };
+            const pending = Object.entries(lotteryData.blocks).map(([coord, color]) => ({coord, color}));
+            if (!pending.length) { showToast('請先抽取盤面！'); return; }
+            const robots = ['1號機', '2號機', '3號機'];
+            const colors = ['#2563eb', '#d97706', '#9333ea'];
+            const planned = [];
+            const makeTrip = () => ({id: planned.length + 1, robot: robots[planned.length % 3], color: colors[planned.length % 3], path: ['G8'], cmds: []});
+            let trip = makeTrip();
+            while (pending.length) {
+                let best = null;
+                const from = trip.path[trip.path.length - 1];
+                pending.forEach((target, index) => {
+                    const drops = target.color === 'red' ? ['D1', 'M7'] : ['K1', 'D7'];
+                    for (const drop of drops) {
+                        for (const first of getVariants(from, target.coord)) {
+                            for (const second of getVariants(target.coord, drop)) {
+                                const cmds = [...trip.cmds, ...first.cmds, '動作：取物（示意）', ...second.cmds, '動作：放物（示意）'];
+                                const cost = compressCommands(cmds).totalCost;
+                                if (cost <= 30 && (!best || cost < best.cost || (cost === best.cost && cmds.length < best.cmds.length))) {
+                                    best = {index, cost, cmds, path: [...trip.path, ...first.path, ...second.path]};
+                                }
+                            }
+                        }
+                    }
+                });
+                if (!best) {
+                    if (!trip.cmds.length) break;
+                    planned.push(trip);
+                    trip = makeTrip();
+                    continue;
+                }
+                trip.cmds = best.cmds;
+                trip.path = best.path;
+                pending.splice(best.index, 1);
+            }
+            if (trip.cmds.length) planned.push(trip);
+            trips = planned.length ? planned : [makeTrip()];
+            activeTripIndex = 0;
+            elements.t5Correct.value = 0;
+            elements.t5Wrong.value = 0;
+            renderMap(); renderTripUI(); calcScore();
+            showToast(`已規劃 ${16 - pending.length} 個目標、${planned.length} 趟；取放各暫計 1 卡，請依實際機構調整並確認得分。`);
+        }
+
+        // ============================================================
+        // 4. 30 指令上限與多機接力路線邏輯
+        // ============================================================
+        function onCellClick(coord) {
+            const trip = trips[activeTripIndex];
+            const last = trip.path[trip.path.length - 1];
+            if (last === coord) return;
+
+            const lastCol = COLS.indexOf(last[0]);
+            const lastRow = parseInt(last.slice(1));
+            const col = COLS.indexOf(coord[0]);
+            const row = parseInt(coord.slice(1));
+
+            const dist = Math.abs(col - lastCol) + Math.abs(row - lastRow);
+            if (dist !== 1) {
+                showToast('請點選「相鄰」的格子來逐步規劃路線！');
+                return;
+            }
+
+            const dir = col > lastCol ? 'E' : col < lastCol ? 'W' : row > lastRow ? 'S' : 'N';
+            const nextCmd = `STEP:${dir}:${coord}`;
+            const { totalCost } = compressCommands([...trip.cmds, nextCmd]);
+            if (totalCost > 30) {
+                showToast('⚠️ 壓縮後已達 30 張指令卡上限！請點擊「故障取回並換車」。');
+                return;
+            }
+
+            trip.path.push(coord);
+            trip.cmds.push(nextCmd);
+
+            renderMap();
+            renderTripUI();
+            calcScore();
+        }
+
+        function addActionCmd(actionName) {
+            const trip = trips[activeTripIndex];
+            const nextCmd = `動作：${actionName}`;
+            const { totalCost } = compressCommands([...trip.cmds, nextCmd]);
+            if (totalCost > 30) {
+                showToast('⚠️ 壓縮後已達 30 張指令卡上限！請換車。');
+                return;
+            }
+            trip.cmds.push(nextCmd);
+            renderTripUI();
+            calcScore();
+        }
+
+        // 1205A-CN 函式編輯槽控制
+        function selectFuncTab(color) {
+            activeFuncTab = color;
+            ['red', 'blue', 'green'].forEach(c => {
+                const btn = elements[`ftab-${c}`];
+                const activeBg = c === 'red' ? 'bg-rose-600 text-white' : c === 'blue' ? 'bg-blue-600 text-white' : 'bg-emerald-600 text-white';
+                btn.className = `flex-1 text-[10px] font-bold py-1 rounded transition ${c === color ? activeBg : 'bg-slate-200 text-slate-700'}`;
+            });
+            renderFuncUI();
+        }
+
+        function addFuncCmd(label) {
+            const list = funcMemory[activeFuncTab];
+            if (list.length >= 15) {
+                showToast('⚠️ 單一函式最多 15 張指令卡！');
+                return;
+            }
+            list.push(label);
+            renderFuncUI();
+        }
+
+        function renderFuncUI() {
+            const list = funcMemory[activeFuncTab];
+            setText(elements.funcCountBadge, `${list.length} / 15`);
+            const el = elements.funcSeqList;
+            el.innerHTML = list.map((item, i) => `
+                <div class="flex justify-between items-center border-b border-slate-100 pb-0.5">
+                    <span>${i + 1}. ${item}</span>
+                    <button onclick="funcMemory['${activeFuncTab}'].splice(${i},1);renderFuncUI();" class="text-rose-400 hover:text-rose-600">×</button>
+                </div>
+            `).join('') || '<div class="text-slate-400 text-center py-2">尚無函式指令</div>';
+        }
+
+        function undoLastStep() {
+            const trip = trips[activeTripIndex];
+            if (trip.cmds.length === 0) return;
+            const removed = trip.cmds.pop();
+            if (removed.startsWith('STEP:') && trip.path.length > 1) {
+                trip.path.pop();
+            }
+            renderMap();
+            renderTripUI();
+            calcScore();
+        }
+
+        function clearCurrentTripPath() {
+            const trip = trips[activeTripIndex];
+            trip.path = ['G8'];
+            trip.cmds = [];
+            renderMap();
+            renderTripUI();
+            calcScore();
+        }
+
+        function switchNextTripFaultReturn() {
+            const current = trips[activeTripIndex];
+            const nextId = trips.length + 1;
+            const robots = ['1號機', '2號機', '3號機'];
+            const colors = ['#2563eb', '#d97706', '#9333ea'];
+            const nextRobotIdx = trips.length % 3;
+
+            trips.push({
+                id: nextId,
+                robot: robots[nextRobotIdx],
+                color: colors[nextRobotIdx],
+                path: ['G8'],
+                cmds: []
+            });
+            activeTripIndex = trips.length - 1;
+            renderMap();
+            renderTripUI();
+            showToast(`✅ 第 ${current.id} 趟已以故障取回！切換至 ${robots[nextRobotIdx]} 從 START 出發。`);
+        }
+
+        function addNewTrip() {
+            switchNextTripFaultReturn();
+        }
+
+        function selectTrip(idx) {
+            activeTripIndex = idx;
+            renderMap();
+            renderTripUI();
+        }
+
+        function renderTripUI() {
+            const trip = trips[activeTripIndex];
+            const { cards, totalCost, startHeadingLabel } = compressCommands(trip.cmds);
+            const count = totalCost;
+
+            setText(elements.activeTripLabel, `第 ${trip.id} 趟 (${trip.robot})`);
+            setText(elements.tripRobotTag, `${trip.robot} · 原始${trip.cmds.length}步`);
+            setText(elements.cmdCountText, `${count} / 30 卡`);
+            const pct = Math.min(100, (count / 30) * 100);
+            const bar = elements.cmdProgressBar;
+            const badge = elements.cmdStatusBadge;
+            bar.style.width = `${pct}%`;
+
+            if (count >= 30) {
+                bar.className = 'bg-rose-500 h-3 rounded-full transition-all duration-200';
+                badge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700';
+                setText(badge, '已滿額 (請換車)');
+            } else if (count >= 25) {
+                bar.className = 'bg-amber-500 h-3 rounded-full transition-all duration-200';
+                badge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700';
+                setText(badge, '即將滿額');
+            } else {
+                bar.className = 'bg-emerald-500 h-3 rounded-full transition-all duration-200';
+                badge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
+                setText(badge, '正常 (已壓縮)');
+            }
+
+            const tabsEl = elements.tripTabs;
+            tabsEl.innerHTML = trips.map((t, idx) => {
+                const tc = compressCommands(t.cmds).totalCost;
+                return `
+                <button onclick="selectTrip(${idx})" class="w-full text-left px-3 py-2 rounded-xl border text-xs flex items-center justify-between transition ${idx === activeTripIndex ? 'bg-slate-900 text-white border-slate-900 shadow' : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'}">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full" style="background:${t.color}"></span>
+                        <span class="font-bold">第 ${t.id} 趟 · ${t.robot}</span>
+                    </div>
+                    <span class="font-mono ${tc >= 30 ? 'text-rose-400 font-bold' : ''}">${tc}/30卡</span>
+                </button>
+            `;
+            }).join('');
+
+            const seqEl = elements.cmdSequenceList;
+            if (cards.length === 0) {
+                seqEl.innerHTML = '<div class="text-slate-400 text-center py-6">請點選地圖上的相鄰格子<br>或右側動作按鈕新增指令</div>';
+            } else {
+                seqEl.innerHTML = `
+                    <div class="flex flex-wrap gap-1.5 items-center">
+                        <div class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-emerald-600 text-white font-bold text-[10px] border border-emerald-700 shadow-sm" title="起點地圖卡已轉向此方向">
+                            <span>🚩</span><span>起點 ${startHeadingLabel}</span>
+                        </div>
+                        ${cards.map(c => `
+                            <div class="inline-flex items-center gap-0.5">
+                                <div class="inline-flex items-center gap-1 px-2 py-1 rounded-md font-bold text-[10px] border shadow-sm ${c.cls}" title="佔 ${c.cost} 張卡">
+                                    <span>${c.icon}</span>
+                                    <span>${c.label}</span>
+                                </div>
+                                ${c.num ? `<div class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-slate-200 text-slate-900 font-black text-[11px] border border-slate-400 shadow-sm" title="數字卡 ${c.num}">${c.num}</div>` : ''}
+                            </div>
+                        `).join('')}
+                        <div class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-rose-600 text-white font-bold text-[10px] border border-rose-700 shadow-sm">
+                            <span>🏁</span><span>終點</span>
+                        </div>
+                    </div>
+                `;
+            }
+            renderFuncUI();
+        }
+
+        // ============================================================
+        // 5. 即時得分試算
+        // ============================================================
+        function calcScore() {
+            numberInputs.forEach(input => {
+                const value = Number(input.value);
+                const min = input.min === '' ? 0 : Number(input.min);
+                const max = input.max === '' ? Infinity : Number(input.max);
+                const normalized = Math.max(min, Math.min(max, Number.isFinite(value) ? Math.trunc(value) : min));
+                if (input.value !== String(normalized)) input.value = normalized;
+            });
+            const t1Checks = task1Inputs.reduce((count, input) => count + Number(input.checked), 0);
+            const s1 = t1Checks * 5 + (t1Checks === 4 ? 5 : 0);
+            setText(elements.scoreT1, `${s1} / 25`);
+
+            const t2Checks = task2Inputs.reduce((count, input) => count + Number(input.checked), 0);
+            const s2 = t2Checks === 3 ? 20 : t2Checks === 2 ? 12 : t2Checks === 1 ? 5 : 0;
+            setText(elements.scoreT2, `${s2} / 20`);
+
+            const r = elements.t3Red.checked;
+            const b = elements.t3Blue.checked;
+            const g = elements.t3Green.checked;
+            const t3Warn = elements.t3Warn;
+            let s3 = (r ? 7 : 0) + (b ? 7 : 0);
+            if (g) {
+                if (r && b) {
+                    s3 += 7;
+                    t3Warn.classList.add('hidden');
+                } else {
+                    t3Warn.classList.remove('hidden');
+                }
+            } else {
+                t3Warn.classList.add('hidden');
+            }
+            setText(elements.scoreT3, `${s3} / 21`);
+
+            const t4c = parseInt(elements.t4Count.value) || 0;
+            const t4p = parseInt(elements.t4Penalty.value) || 0;
+            const s4 = t4c * 10 - t4p * 10;
+            setText(elements.scoreT4, `${s4} 分`);
+
+            const t5c = parseInt(elements.t5Correct.value) || 0;
+            const t5w = parseInt(elements.t5Wrong.value) || 0;
+            const s5 = t5c * 5 - t5w * 2;
+            setText(elements.scoreT5, `${s5} / 80`);
+
+            const totalScore = s1 + s2 + s3 + s4 + s5;
+            const totalCmds = trips.reduce((acc, t) => acc + compressCommands(t.cmds).totalCost, 0);
+            const cp = totalCmds > 0 ? (totalScore / totalCmds).toFixed(2) : '0.00';
+
+            setText(elements.totalScoreDisplay, totalScore);
+            setText(elements.totalCmdsDisplay, totalCmds);
+            setText(elements.cpValueDisplay, `CP值: ${cp} 分/卡`);
+        }
+
+        function resetScores() {
+            scoreCheckboxes.forEach(el => el.checked = false);
+            elements.t4Count.value = 0;
+            elements.t4Penalty.value = 0;
+            elements.t5Correct.value = 0;
+            elements.t5Wrong.value = 0;
+            calcScore();
+        }
+
+        // ============================================================
+        // 6. 競賽倒數計時器
+        // ============================================================
+        elements.timerPhase.addEventListener('change', resetTimer);
+
+        function resetTimer() {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            timerDeadline = 0;
+            const val = elements.timerPhase.value;
+            timerRemaining = val === '120_pk' ? 120 : parseInt(val, 10);
+            setText(elements.timerToggleBtn, '開始');
+            updateTimerDisplay();
+        }
+        function tickTimer() {
+            timerRemaining = Math.max(0, Math.ceil((timerDeadline - Date.now()) / 1000));
+            updateTimerDisplay();
+            if (timerRemaining === 0) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+                setText(elements.timerToggleBtn, '結束');
+                showToast('⏰ 時間到！');
+            }
+        }
+        function toggleTimer() {
+            const btn = elements.timerToggleBtn;
+            if (timerInterval !== null) {
+                tickTimer();
+                clearInterval(timerInterval);
+                timerInterval = null;
+                if (timerRemaining > 0) btn.textContent = '繼續';
+            } else if (timerRemaining > 0) {
+                timerDeadline = Date.now() + timerRemaining * 1000;
+                setText(btn, '暫停');
+                timerInterval = setInterval(tickTimer, 200);
+            }
+        }
+        document.addEventListener('visibilitychange', () => {
+            if (timerInterval !== null) tickTimer();
+        });
+
+        function updateTimerDisplay() {
+            const m = String(Math.floor(timerRemaining / 60)).padStart(2, '0');
+            const s = String(timerRemaining % 60).padStart(2, '0');
+            const el = elements.timerDisplay;
+            setText(el, `${m}:${s}`);
+            const className = timerRemaining <= 30
+                ? 'font-mono text-xl font-extrabold text-rose-500 w-16 text-center tracking-wider animate-pulse'
+                : 'font-mono text-xl font-extrabold text-amber-400 w-16 text-center tracking-wider';
+            if (el.className !== className) el.className = className;
+        }
+
+        // Toast 提示
+        let toastTimeout;
+        function showToast(msg) {
+            clearTimeout(toastTimeout);
+            const toast = elements.toast;
+            setText(toast, msg);
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2600);
+        }
+    </script>
+</body>
+</html>

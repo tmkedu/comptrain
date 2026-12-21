@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2027 R4M 基礎組《智能植物園》｜比賽訓練網站</title>
+    <meta name="description" content="2027 世界機關王 R4M 基礎組《智能植物園》實戰訓練網站：含任務一至七即時模擬計分器、2 分鐘競賽倒數計時器、場地規範與檢錄自檢表。">
+    <!-- 載入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 載入 Inter 與繁體中文字型 -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+            background-color: #f1f5f9;
+        }
+        input[type="number"] {
+            min-width: 0;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+    <!-- 頂部導覽與官方倒數計時器 -->
+    <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <a href="../index.html" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition" title="返回世界機關王訓練中心首頁">
+                    <span>←</span>
+                    <span class="hidden sm:inline">回首頁</span>
+                </a>
+                <div class="bg-blue-600 text-white font-black px-2.5 py-1 rounded-lg text-sm tracking-wide">R4M-B</div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-bold leading-tight">2027 機器人任務賽《智能植物園》</h1>
+                    <p class="text-xs text-slate-400">基礎組訓練網站｜任務一～七模擬計分・倒數計時・檢錄表</p>
+                </div>
+            </div>
+
+            <!-- 主分頁切換 -->
+            <nav class="flex items-center gap-1 bg-slate-800 p-1 rounded-xl border border-slate-700" aria-label="功能選單">
+                <button onclick="switchTab('scorer')" id="nav-scorer" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white transition">🏆 模擬計分</button>
+                <button onclick="switchTab('rules')" id="nav-rules" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white hover:bg-slate-700 transition">📖 規範與比序</button>
+                <button onclick="switchTab('checklist')" id="nav-checklist" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white hover:bg-slate-700 transition">✅ 賽前檢錄</button>
+                <button onclick="switchTab('video')" id="nav-video" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white hover:bg-slate-700 transition">🎬 導讀影片</button>
+            </nav>
+
+            <!-- 官方倒數計時器 -->
+            <div class="flex items-center gap-2 bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-700">
+                <select id="timerPhase" aria-label="選擇倒數階段" class="bg-slate-900 text-xs font-medium text-sky-400 px-2 py-1 rounded-lg border border-slate-700 focus:outline-none">
+                    <option value="120">正式挑戰 (02:00)</option>
+                    <option value="120_prep">賽前準備 (02:00)</option>
+                    <option value="7200">現場組裝 (120:00)</option>
+                </select>
+                <div id="timerDisplay" class="font-mono text-xl font-extrabold text-amber-400 w-18 text-center tracking-wider">02:00</div>
+                <button id="timerToggleBtn" onclick="toggleTimer()" class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition">開始</button>
+                <button onclick="resetTimer()" class="bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-medium px-2.5 py-1.5 rounded-lg transition">重設</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ============================================================ -->
+    <!-- 分頁一：任務一～七互動式模擬計分器 -->
+    <!-- ============================================================ -->
+    <main id="tab-scorer" class="max-w-7xl w-full mx-auto p-4 sm:p-6 flex-1 space-y-6">
+        <!-- 頂部總分看板 -->
+        <div class="bg-gradient-to-r from-blue-900 via-blue-800 to-indigo-900 text-white rounded-3xl p-6 shadow-lg flex flex-col md:flex-row items-center justify-between gap-6">
+            <div>
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-sky-200 text-xs font-bold mb-2">
+                    <span>場地規格：140 × 300 cm</span>
+                    <span>•</span>
+                    <span>競賽時間：2 分鐘</span>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-black">智能植物園 — 模擬總分計算器</h2>
+                <p class="text-blue-200 text-sm mt-1">即時自動計算任務滿分額外加分、顏色對應積分與違規扣分</p>
+            </div>
+            <div class="flex items-center gap-5 bg-white/10 border border-white/20 rounded-2xl px-6 py-4 backdrop-blur-sm">
+                <div class="text-center">
+                    <div class="text-xs text-sky-200 font-bold">目前總積分</div>
+                    <div id="totalScore" class="text-5xl font-black text-amber-400 leading-none mt-1">0</div>
+                    <div class="text-[11px] text-blue-200 mt-1">滿分上限：2,140 分</div>
+                </div>
+                <div class="h-12 w-px bg-white/20"></div>
+                <div class="flex flex-col gap-2">
+                    <button onclick="setMaxScore()" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black transition">✨ 一鍵滿分</button>
+                    <button onclick="resetAllScores()" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition">↺ 全部歸零</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 任務卡片網格 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <!-- 任務一：出發區離開 -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="font-black text-slate-900 text-base">任務一：離開出發區</h3>
+                    <span id="scoreT1" class="text-sm font-black text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-full">0 / 30</span>
+                </div>
+                <p class="text-xs text-slate-500 mb-4">全車順利離開規定出發區，每台得 10 分。</p>
+                <div class="space-y-2.5 text-sm">
+                    <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                        <span class="flex items-center gap-2"><input type="checkbox" id="t1A" onchange="calcScore()" class="w-4 h-4 accent-blue-600"> A 機器人離開</span>
+                        <span class="text-xs font-bold text-slate-500">+10</span>
+                    </label>
+                    <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                        <span class="flex items-center gap-2"><input type="checkbox" id="t1B" onchange="calcScore()" class="w-4 h-4 accent-blue-600"> B 機器人離開</span>
+                        <span class="text-xs font-bold text-slate-500">+10</span>
+                    </label>
+                    <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                        <span class="flex items-center gap-2"><input type="checkbox" id="t1C" onchange="calcScore()" class="w-4 h-4 accent-blue-600"> C 機器人離開 (自主)</span>
+                        <span class="text-xs font-bold text-slate-500">+10</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- 任務二：C車循跡運送飼料 -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="font-black text-slate-900 text-base">任務二：運送飼料 (C車)</h3>
+                    <span id="scoreT2" class="text-sm font-black text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-full">0 / 600</span>
+                </div>
+                <p class="text-xs text-slate-500 mb-3">須沿循跡黑線自主運送；全對應額外 <strong>+100 分</strong>。</p>
+                <div class="space-y-2 text-xs">
+                    <div class="flex items-center justify-between">
+                        <span>紅色飼料對應 (+15，上限16)</span>
+                        <input type="number" id="t2Red" value="0" min="0" max="16" onchange="calcScore()" class="w-16 border border-slate-300 rounded-lg px-2 py-1 text-center font-bold">
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span>綠色飼料對應 (+20，上限10)</span>
+                        <input type="number" id="t2Green" value="0" min="0" max="10" onchange="calcScore()" class="w-16 border border-slate-300 rounded-lg px-2 py-1 text-center font-bold">
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span>藍色飼料對應 (+10，上限6)</span>
+                        <input type="number" id="t2Blue" value="0" min="0" max="6" onchange="calcScore()" class="w-16 border border-slate-300 rounded-lg px-2 py-1 text-center font-bold">
+                    </div>
+                    <div class="flex items-center justify-between text-amber-700 pt-1 border-t border-slate-100">
+                        <span>區域顏色不對應 (+5)</span>
+                        <input type="number" id="t2Wrong" value="0" min="0" max="32" onchange="calcScore()" class="w-16 border border-amber-300 rounded-lg px-2 py-1 text-center font-bold text-amber-700">
+                    </div>
+                </div>
+                <div id="t2Bonus" class="hidden mt-3 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1.5 text-center">🎉 達成全部飼料對應！額外 +100 分</div>
+            </div>
+
+            <!-- 任務三：鬱金香與牽牛花 -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="font-black text-slate-900 text-base">任務三：花卉栽種</h3>
+                    <span id="scoreT3" class="text-sm font-black text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-full">0 / 350</span>
+                </div>
+                <p class="text-xs text-slate-500 mb-3">A/B 車運送；6 鬱金香+6 牽牛花全站立 <strong>+50 分</strong>。</p>
+                <div class="space-y-2 text-xs">
+                    <div class="flex items-center justify-between">
+                        <span>鬱金香站立 (+25，上限6)</span>
+                        <input type="number" id="t3TulipStand" value="0" min="0" max="6" onchange="calcScore()" class="w-16 border border-slate-300 rounded-lg px-2 py-1 text-center font-bold">
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span>牽牛花站立 (+25，上限6)</span>
+                        <input type="number" id="t3MorningStand" value="0" min="0" max="6" onchange="calcScore()" class="w-16 border border-slate-300 rounded-lg px-2 py-1 text-center font-bold">
+                    </div>
+                    <div class="flex items-center justify-between text-slate-600">
+                        <span>花卉倒立 (+10)</span>
+                        <input type="number" id="t3Flip" value="0" min="0" max="12" onchange="calcScore()" class="w-16 border border-slate-300 rounded-lg px-2 py-1 text-center font-bold">
+                    </div>
+                    <div class="flex items-center justify-between text-amber-700">
+                        <span>錯區不論正倒 (+5)</span>
+                        <input type="number" id="t3Wrong" value="0" min="0" max="12" onchange="calcScore()" class="w-16 border border-amber-300 rounded-lg px-2 py-1 text-center font-bold text-amber-700">
+                    </div>
+                </div>
+                <div id="t3Bonus" class="hidden mt-3 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1.5 text-center">🎉 花卉全站立！額外 +50 分</div>
+            </div>
+
+            <!-- 任務四：大樹與小樹 -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="font-black text-slate-900 text-base">任務四：大小樹栽種</h3>
+                    <span id="scoreT4" class="text-sm font-black text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-full">0 / 420</span>
+                </div>
+                <p class="text-xs text-slate-500 mb-3">5 大樹+8 小樹全站立額外 <strong>+80 分</strong>。</p>
+                <div class="space-y-2 text-xs">
+                    <div class="flex items-center justify-between">
+                        <span>大樹站立 (+20，上限5)</span>
+                        <input type="number" id="t4Big" value="0" min="0" max="5" onchange="calcScore()" class="w-16 border border-slate-300 rounded-lg px-2 py-1 text-center font-bold">
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span>小樹站立 (+30，上限8)</span>
+                        <input type="number" id="t4Small" value="0" min="0" max="8" onchange="calcScore()" class="w-16 border border-slate-300 rounded-lg px-2 py-1 text-center font-bold">
+                    </div>
+                    <div class="flex items-center justify-between text-slate-600">
+                        <span>大/小樹倒立 (+10)</span>
+                        <input type="number" id="t4Flip" value="0" min="0" max="13" onchange="calcScore()" class="w-16 border border-slate-300 rounded-lg px-2 py-1 text-center font-bold">
+                    </div>
+                </div>
+                <div id="t4Bonus" class="hidden mt-3 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1.5 text-center">🎉 大小樹全站立！額外 +80 分</div>
+            </div>
+
+            <!-- 任務五：蘑菇栽種 -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="font-black text-slate-900 text-base">任務五：蘑菇栽種</h3>
+                    <span id="scoreT5" class="text-sm font-black text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-full">0 / 440</span>
+                </div>
+                <p class="text-xs text-slate-500 mb-3">8 顆蘑菇全站立額外 <strong>+120 分</strong>。</p>
+                <div class="space-y-2 text-xs">
+                    <div class="flex items-center justify-between">
+                        <span>蘑菇站立 (+40，上限8)</span>
+                        <input type="number" id="t5Stand" value="0" min="0" max="8" onchange="calcScore()" class="w-16 border border-slate-300 rounded-lg px-2 py-1 text-center font-bold">
+                    </div>
+                    <div class="flex items-center justify-between text-slate-600">
+                        <span>蘑菇倒立 (+10)</span>
+                        <input type="number" id="t5Flip" value="0" min="0" max="8" onchange="calcScore()" class="w-16 border border-slate-300 rounded-lg px-2 py-1 text-center font-bold">
+                    </div>
+                </div>
+                <div id="t5Bonus" class="hidden mt-3 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1.5 text-center">🎉 蘑菇全站立！額外 +120 分</div>
+            </div>
+
+            <!-- 任務六：小蜜蜂與蜂巢 -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="font-black text-slate-900 text-base">任務六：小蜜蜂進蜂巢</h3>
+                    <span id="scoreT6" class="text-sm font-black text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-full">0 / 320</span>
+                </div>
+                <p class="text-xs text-slate-500 mb-3">4 隻全進額外 <strong>+120 分</strong>。結束時蜂巢須壓到綠框。</p>
+                <div class="space-y-2 text-xs">
+                    <div class="flex items-center justify-between">
+                        <span>小蜜蜂進蜂巢 (+50，上限4)</span>
+                        <input type="number" id="t6Bees" value="0" min="0" max="4" onchange="calcScore()" class="w-16 border border-slate-300 rounded-lg px-2 py-1 text-center font-bold">
+                    </div>
+                    <label class="flex items-center gap-2 pt-2 text-slate-700 cursor-pointer">
+                        <input type="checkbox" id="t6FrameOk" checked onchange="calcScore()" class="w-4 h-4 accent-emerald-600">
+                        <span>結束前蜂巢有壓到綠框</span>
+                    </label>
+                </div>
+                <div id="t6Warn" class="hidden mt-2 text-[11px] font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-2.5 py-1.5 text-center">⚠️ 蜂巢未壓到綠框：本項 0 分且扣 5 分</div>
+                <div id="t6Bonus" class="hidden mt-3 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1.5 text-center">🎉 小蜜蜂全達成！額外 +120 分</div>
+            </div>
+
+            <!-- 任務七：小雞養殖區 -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="font-black text-slate-900 text-base">任務七：小雞進養殖區</h3>
+                    <span id="scoreT7" class="text-sm font-black text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-full">0 / 380</span>
+                </div>
+                <p class="text-xs text-slate-500 mb-3">5 隻全達成額外 <strong>+150 分</strong>。結束時養殖場須壓綠框。</p>
+                <div class="space-y-2 text-xs">
+                    <div class="flex items-center justify-between">
+                        <span>A區 黃嘴紅頭 (+60，上限1)</span>
+                        <input type="number" id="t7A" value="0" min="0" max="1" onchange="calcScore()" class="w-16 border border-slate-300 rounded-lg px-2 py-1 text-center font-bold">
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span>C區 黑嘴紅頭 (+50，上限1)</span>
+                        <input type="number" id="t7C" value="0" min="0" max="1" onchange="calcScore()" class="w-16 border border-slate-300 rounded-lg px-2 py-1 text-center font-bold">
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span>BDE區 黑嘴白頭 (+40，上限3)</span>
+                        <input type="number" id="t7BDE" value="0" min="0" max="3" onchange="calcScore()" class="w-16 border border-slate-300 rounded-lg px-2 py-1 text-center font-bold">
+                    </div>
+                    <label class="flex items-center gap-2 pt-1 text-slate-700 cursor-pointer">
+                        <input type="checkbox" id="t7FrameOk" checked onchange="calcScore()" class="w-4 h-4 accent-emerald-600">
+                        <span>結束前養殖場有壓到綠框</span>
+                    </label>
+                </div>
+                <div id="t7Warn" class="hidden mt-2 text-[11px] font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-2.5 py-1.5 text-center">⚠️ 養殖場未壓到綠框：本項 0 分且扣 5 分</div>
+                <div id="t7Bonus" class="hidden mt-3 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1.5 text-center">🎉 5 隻小雞全進！額外 +150 分</div>
+            </div>
+
+            <!-- 違規與破壞場地扣分 -->
+            <div class="bg-rose-50 rounded-2xl shadow-sm border border-rose-200 p-5 flex flex-col md:col-span-2 lg:col-span-2">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="font-black text-rose-900 text-base">⚠️ 現場違規 / 破壞場地扣分</h3>
+                    <span id="scorePenalty" class="text-sm font-black text-rose-700 bg-white px-2.5 py-0.5 rounded-full border border-rose-200">0 分</span>
+                </div>
+                <div class="grid sm:grid-cols-2 gap-4 text-xs text-rose-900">
+                    <div class="bg-white/80 rounded-xl p-3 border border-rose-200 flex items-center justify-between">
+                        <span>破壞場地 / 四輪出界 (第2次起 -5/次)</span>
+                        <input type="number" id="penDamage" value="0" min="0" max="20" onchange="calcScore()" class="w-16 border border-rose-300 rounded-lg px-2 py-1 text-center font-bold text-rose-700">
+                    </div>
+                    <div class="bg-white/80 rounded-xl p-3 border border-rose-200 flex items-center justify-between">
+                        <span>未經核准碰觸機器人 / 雜亂 (-5/次)</span>
+                        <input type="number" id="penTouch" value="0" min="0" max="20" onchange="calcScore()" class="w-16 border border-rose-300 rounded-lg px-2 py-1 text-center font-bold text-rose-700">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ============================================================ -->
+    <!-- 分頁二：規範與同分比序速查 -->
+    <!-- ============================================================ -->
+    <section id="tab-rules" class="hidden max-w-6xl w-full mx-auto p-4 sm:p-6 flex-1 space-y-6">
+        <div class="grid md:grid-cols-3 gap-4">
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+                <div class="text-blue-700 font-black text-sm mb-2">📏 車體尺寸與數量</div>
+                <p class="text-xs text-slate-600 leading-relaxed">A、B、C 車每台限長 <strong>30 cm × 寬 20 cm</strong>（高度不限）。每隊須準備 3 台（可多 1 台備用），不足 2 台視同棄權。</p>
+            </div>
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+                <div class="text-blue-700 font-black text-sm mb-2">⚙️ 馬達與主控盒上限</div>
+                <p class="text-xs text-slate-600 leading-relaxed">A/B/C 每台馬達<strong>不得多於 4 個</strong>。C 車須使用 <code>1269-W85-A1</code> 或 <code>1409-W85-A</code> 並搭配 IR 循跡感應器。</p>
+            </div>
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+                <div class="text-blue-700 font-black text-sm mb-2">🚫 禁止材料與膠合</div>
+                <p class="text-xs text-slate-600 leading-relaxed">禁用金屬構件、3D 列印、雷射切割及 PP 板材。結構僅能以積木組裝，禁止用束帶、橡皮筋或膠類固定車體。</p>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="bg-slate-900 text-white px-5 py-3 font-bold text-sm">📊 基礎組【智能植物園】同分比序順位</div>
+            <div class="p-5 grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                <div class="p-3 rounded-xl bg-blue-50 border border-blue-200 font-bold text-blue-900">0. 總積分（高者勝）</div>
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 font-semibold">1. 競賽完成時間（滿分優先）</div>
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 font-semibold">2. 獲得積分之任務數</div>
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 font-semibold">3. 獲得滿分之任務數</div>
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 font-semibold">4. 任務二積分 (飼料 600)</div>
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 font-semibold">5. 任務五積分 (蘑菇 440)</div>
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 font-semibold">6. 任務四積分 (樹木 420)</div>
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 font-semibold">7. 任務七積分 (小雞 380)</div>
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 font-semibold">8. 任務三積分 (花卉 350)</div>
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 font-semibold">9. 任務六積分 (蜜蜂 320)</div>
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 font-semibold">10. 任務一積分 (出發 30)</div>
+                <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 font-bold text-amber-900">11. 總重量（輕者勝）</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- 分頁三：賽前檢錄自檢表 -->
+    <!-- ============================================================ -->
+    <section id="tab-checklist" class="hidden max-w-4xl w-full mx-auto p-4 sm:p-6 flex-1 space-y-5">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+            <h2 class="text-xl font-black text-slate-900 mb-1">✅ R4M-B 基礎組進場與檢錄自檢表</h2>
+            <p class="text-xs text-slate-500 mb-4">每次模擬賽與正式比賽報到前，請逐項確認打勾：</p>
+            <div class="space-y-3 text-sm">
+                <label class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                    <input type="checkbox" class="mt-0.5 w-4 h-4 accent-blue-600">
+                    <span><strong>積木完全拆散：</strong>除鍊條外，其餘積木零件皆未事前組裝。</span>
+                </label>
+                <label class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                    <input type="checkbox" class="mt-0.5 w-4 h-4 accent-blue-600">
+                    <span><strong>飛航模式與 SIM 卡：</strong>作為控制器之手機／平板已移除 SIM 卡或開啟飛航模式。</span>
+                </label>
+                <label class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                    <input type="checkbox" class="mt-0.5 w-4 h-4 accent-blue-600">
+                    <span><strong>電池安全合規：</strong>已自備電池且有清晰標示電壓，無裸露、無 3 號鋰鐵電池或借位電池。</span>
+                </label>
+                <label class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                    <input type="checkbox" class="mt-0.5 w-4 h-4 accent-blue-600">
+                    <span><strong>C 車程式與感測器：</strong>已安裝 C-IR 循跡感應器 (`1247-W85-B3` 或 `1409-W85-D`) 並測試 micro:bit 連線。</span>
+                </label>
+                <label class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                    <input type="checkbox" class="mt-0.5 w-4 h-4 accent-blue-600">
+                    <span><strong>服裝與識別：</strong>全員穿著官方 T 恤並於右上臂貼好隊伍貼紙；組裝結束清理桌面不留零件。</span>
+                </label>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- 分頁四：導讀影片專區 -->
+    <!-- ============================================================ -->
+    <section id="tab-video" class="hidden max-w-5xl w-full mx-auto p-4 sm:p-6 flex-1 space-y-5">
+        <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="p-5 sm:p-6 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-xl font-black text-slate-900">🎬 R4M 基礎組《智能植物園》導讀影片</h2>
+                    <p class="text-xs text-slate-500 mt-1">透過影片快速掌握場地配置、A/B/C 車任務分工與計分重點，再切換至「模擬計分」進行練習。</p>
+                </div>
+                <a href="https://www.youtube.com/watch?v=GYpdhWVRa1c" target="_blank" rel="noopener noreferrer" class="bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold px-4 py-2 rounded-xl shadow transition flex items-center gap-1.5">
+                    <span>↗</span> 在 YouTube 觀看
+                </a>
+            </div>
+            <!-- 響應式 16:9 YouTube 播放器 -->
+            <div class="relative w-full bg-slate-950" style="padding-top: 56.25%;">
+                <iframe
+                    class="absolute inset-0 w-full h-full"
+                    src="https://www.youtube.com/embed/GYpdhWVRa1c"
+                    title="2027 R4M 基礎組《智能植物園》導讀影片"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    referrerpolicy="strict-origin-when-cross-origin"
+                    allowfullscreen>
+                </iframe>
+            </div>
+        </div>
+
+        <!-- 觀看重點檢核清單 -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+            <h3 class="font-bold text-slate-800 text-sm mb-3">✅ 影片學習重點檢核</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-slate-700">
+                <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                    <input type="checkbox" class="accent-blue-600 w-4 h-4">
+                    <span>認識 140×300 cm 場地各分區與物件擺放定位點</span>
+                </label>
+                <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                    <input type="checkbox" class="accent-blue-600 w-4 h-4">
+                    <span>確認 C 車循跡運送飼料 (任務二) 的自主控制規範</span>
+                </label>
+                <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                    <input type="checkbox" class="accent-blue-600 w-4 h-4">
+                    <span>掌握花卉、樹木、蘑菇站立與蜂巢／養殖場壓框條件</span>
+                </label>
+                <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                    <input type="checkbox" class="accent-blue-600 w-4 h-4">
+                    <span>熟悉 A/B 車尺寸、馬達上限與故障物件處理方式</span>
+                </label>
+            </div>
+        </div>
+    </section>
+
+    <!-- 簡易訊息提示 -->
+    <div id="toast" role="status" aria-live="polite" class="fixed bottom-5 right-5 bg-slate-900 text-white text-xs font-bold px-4 py-3 rounded-xl shadow-xl transform translate-y-20 opacity-0 transition-all duration-300 z-50"></div>
+
+    <script>
+        'use strict';
+
+        // 固定元素僅查詢一次，供計分、分頁、重設與計時共用。
+        const elements = Object.fromEntries(
+            Array.from(document.querySelectorAll('[id]'), element => [element.id, element])
+        );
+        const numberInputs = document.querySelectorAll('input[type="number"]');
+        const TAB_IDS = ['scorer', 'rules', 'checklist', 'video'];
+        function setText(element, value) {
+            const text = String(value);
+            if (element.textContent !== text) element.textContent = text;
+        }
+
+        function switchTab(tab) {
+            TAB_IDS.forEach(t => {
+                elements[`tab-${t}`].classList.toggle('hidden', t !== tab);
+                const btn = elements[`nav-${t}`];
+                btn.className = t === tab
+                    ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white transition'
+                    : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white hover:bg-slate-700 transition';
+            });
+        }
+
+        function getVal(id) {
+            const el = elements[id];
+            const min = el.min === '' ? 0 : Number(el.min);
+            const max = el.max === '' ? 999 : Number(el.max);
+            const v = Math.max(min, Math.min(max, Math.trunc(Number(el.value) || 0)));
+            if (el.value !== String(v)) el.value = v;
+            return v;
+        }
+
+        function calcScore() {
+            // 任務一
+            const s1 = (elements.t1A.checked ? 10 : 0)
+                     + (elements.t1B.checked ? 10 : 0)
+                     + (elements.t1C.checked ? 10 : 0);
+            setText(elements.scoreT1, `${s1} / 30`);
+
+            // 任務二
+            const r2 = getVal('t2Red'), g2 = getVal('t2Green'), b2 = getVal('t2Blue'), w2 = getVal('t2Wrong');
+            const b2Bonus = (r2 === 16 && g2 === 10 && b2 === 6) ? 100 : 0;
+            const s2 = r2 * 15 + g2 * 20 + b2 * 10 + w2 * 5 + b2Bonus;
+            setText(elements.scoreT2, `${s2} / 600`);
+            elements.t2Bonus.classList.toggle('hidden', b2Bonus === 0);
+
+            // 任務三
+            const t3t = getVal('t3TulipStand'), t3m = getVal('t3MorningStand'), t3f = getVal('t3Flip'), t3w = getVal('t3Wrong');
+            const b3Bonus = (t3t === 6 && t3m === 6) ? 50 : 0;
+            const s3 = (t3t + t3m) * 25 + t3f * 10 + t3w * 5 + b3Bonus;
+            setText(elements.scoreT3, `${s3} / 350`);
+            elements.t3Bonus.classList.toggle('hidden', b3Bonus === 0);
+
+            // 任務四
+            const t4b = getVal('t4Big'), t4s = getVal('t4Small'), t4f = getVal('t4Flip');
+            const b4Bonus = (t4b === 5 && t4s === 8) ? 80 : 0;
+            const s4 = t4b * 20 + t4s * 30 + t4f * 10 + b4Bonus;
+            setText(elements.scoreT4, `${s4} / 420`);
+            elements.t4Bonus.classList.toggle('hidden', b4Bonus === 0);
+
+            // 任務五
+            const t5s = getVal('t5Stand'), t5f = getVal('t5Flip');
+            const b5Bonus = (t5s === 8) ? 120 : 0;
+            const s5 = t5s * 40 + t5f * 10 + b5Bonus;
+            setText(elements.scoreT5, `${s5} / 440`);
+            elements.t5Bonus.classList.toggle('hidden', b5Bonus === 0);
+
+            // 任務六
+            const t6b = getVal('t6Bees');
+            const t6Ok = elements.t6FrameOk.checked;
+            const b6Bonus = (t6Ok && t6b === 4) ? 120 : 0;
+            const s6 = t6Ok ? (t6b * 50 + b6Bonus) : 0;
+            setText(elements.scoreT6, `${s6} / 320`);
+            elements.t6Bonus.classList.toggle('hidden', b6Bonus === 0);
+            elements.t6Warn.classList.toggle('hidden', t6Ok);
+
+            // 任務七
+            const t7a = getVal('t7A'), t7c = getVal('t7C'), t7bde = getVal('t7BDE');
+            const t7Ok = elements.t7FrameOk.checked;
+            const b7Bonus = (t7Ok && t7a === 1 && t7c === 1 && t7bde === 3) ? 150 : 0;
+            const s7 = t7Ok ? (t7a * 60 + t7c * 50 + t7bde * 40 + b7Bonus) : 0;
+            setText(elements.scoreT7, `${s7} / 380`);
+            elements.t7Bonus.classList.toggle('hidden', b7Bonus === 0);
+            elements.t7Warn.classList.toggle('hidden', t7Ok);
+
+            // 扣分
+            const penDamage = getVal('penDamage') + (t6Ok ? 0 : 1) + (t7Ok ? 0 : 1);
+            const penTouch = getVal('penTouch');
+            const totalPen = (penDamage + penTouch) * 5;
+            setText(elements.scorePenalty, totalPen > 0 ? `-${totalPen} 分` : '0 分');
+
+            const total = Math.max(0, s1 + s2 + s3 + s4 + s5 + s6 + s7 - totalPen);
+            setText(elements.totalScore, total.toLocaleString());
+        }
+
+        function setMaxScore() {
+            ['t1A', 't1B', 't1C', 't6FrameOk', 't7FrameOk'].forEach(id => elements[id].checked = true);
+            elements.t2Red.value = 16;
+            elements.t2Green.value = 10;
+            elements.t2Blue.value = 6;
+            elements.t2Wrong.value = 0;
+            elements.t3TulipStand.value = 6;
+            elements.t3MorningStand.value = 6;
+            elements.t3Flip.value = 0;
+            elements.t3Wrong.value = 0;
+            elements.t4Big.value = 5;
+            elements.t4Small.value = 8;
+            elements.t4Flip.value = 0;
+            elements.t5Stand.value = 8;
+            elements.t5Flip.value = 0;
+            elements.t6Bees.value = 4;
+            elements.t7A.value = 1;
+            elements.t7C.value = 1;
+            elements.t7BDE.value = 3;
+            elements.penDamage.value = 0;
+            elements.penTouch.value = 0;
+            calcScore();
+            showToast('✨ 已帶入全任務滿分配置！');
+        }
+
+        function resetAllScores() {
+            ['t1A', 't1B', 't1C'].forEach(id => elements[id].checked = false);
+            ['t6FrameOk', 't7FrameOk'].forEach(id => elements[id].checked = true);
+            numberInputs.forEach(el => el.value = 0);
+            calcScore();
+            showToast('已重置所有計分欄位');
+        }
+
+        // 倒數計時器
+        let timerInterval = null, timerRemaining = 120, timerDeadline = 0;
+        elements.timerPhase.addEventListener('change', resetTimer);
+
+        function resetTimer() {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            const val = elements.timerPhase.value;
+            timerRemaining = val === '120_prep' ? 120 : parseInt(val, 10);
+            setText(elements.timerToggleBtn, '開始');
+            updateTimerDisplay();
+        }
+        function tickTimer() {
+            timerRemaining = Math.max(0, Math.ceil((timerDeadline - Date.now()) / 1000));
+            updateTimerDisplay();
+            if (timerRemaining === 0) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+                setText(elements.timerToggleBtn, '結束');
+                showToast('⏰ 時間到！停止操作！');
+            }
+        }
+        function toggleTimer() {
+            const btn = elements.timerToggleBtn;
+            if (timerInterval !== null) {
+                tickTimer();
+                clearInterval(timerInterval);
+                timerInterval = null;
+                if (timerRemaining > 0) btn.textContent = '繼續';
+            } else if (timerRemaining > 0) {
+                timerDeadline = Date.now() + timerRemaining * 1000;
+                setText(btn, '暫停');
+                timerInterval = setInterval(tickTimer, 200);
+            }
+        }
+        function updateTimerDisplay() {
+            const m = String(Math.floor(timerRemaining / 60)).padStart(2, '0');
+            const s = String(timerRemaining % 60).padStart(2, '0');
+            const el = elements.timerDisplay;
+            setText(el, `${m}:${s}`);
+            const className = timerRemaining <= 15
+                ? 'font-mono text-xl font-extrabold text-rose-500 w-18 text-center tracking-wider animate-pulse'
+                : 'font-mono text-xl font-extrabold text-amber-400 w-18 text-center tracking-wider';
+            if (el.className !== className) el.className = className;
+        }
+
+        let toastTimer;
+        function showToast(msg) {
+            clearTimeout(toastTimer);
+            const t = elements.toast;
+            setText(t, msg);
+            t.classList.remove('translate-y-20', 'opacity-0');
+            toastTimer = setTimeout(() => t.classList.add('translate-y-20', 'opacity-0'), 2500);
+        }
+
+        calcScore();
+    </script>
+</body>
+</html>

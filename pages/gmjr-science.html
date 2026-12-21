@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2027 GMJr. 科學小創客《生態守護戰》｜比賽訓練網站</title>
+    <meta name="description" content="2027 世界機關王 GMJr. 積木創客盃—科學小創客《生態守護戰》訓練網站：含導讀影片、競賽一與競賽二模擬計分器、倒數計時器與 #1261 零件檢核表。">
+    <!-- 載入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 載入 Inter 與繁體中文字型 -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+            background-color: #f1f5f9;
+        }
+        input[type="number"] {
+            min-width: 0;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+    <!-- 頂部導覽與官方倒數計時器 -->
+    <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <a href="../index.html" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition" title="返回世界機關王訓練中心首頁">
+                    <span>←</span>
+                    <span class="hidden sm:inline">回首頁</span>
+                </a>
+                <div class="bg-rose-600 text-white font-black px-2.5 py-1 rounded-lg text-sm tracking-wide">GMJR-S</div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-bold leading-tight">2027 科學小創客《生態守護戰》</h1>
+                    <p class="text-xs text-slate-400">積木創客盃訓練網站｜雙項目模擬計分・倒數計時・導讀影片</p>
+                </div>
+            </div>
+
+            <!-- 主分頁切換 -->
+            <nav class="flex items-center gap-1 bg-slate-800 p-1 rounded-xl border border-slate-700" aria-label="功能選單">
+                <button onclick="switchTab('scorer')" id="nav-scorer" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-600 text-white transition">🏆 模擬計分</button>
+                <button onclick="switchTab('rules')" id="nav-rules" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white hover:bg-slate-700 transition">📖 規則與比序</button>
+                <button onclick="switchTab('checklist')" id="nav-checklist" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white hover:bg-slate-700 transition">✅ 檢錄與零件</button>
+                <button onclick="switchTab('video')" id="nav-video" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white hover:bg-slate-700 transition">🎬 導讀影片</button>
+            </nav>
+
+            <!-- 官方倒數計時器 -->
+            <div class="flex items-center gap-2 bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-700">
+                <select id="timerPhase" aria-label="選擇倒數階段" class="bg-slate-900 text-xs font-medium text-rose-400 px-2 py-1 rounded-lg border border-slate-700 focus:outline-none">
+                    <option value="90">正式挑戰 (01:30)</option>
+                    <option value="30">簡易維修 (00:30)</option>
+                    <option value="1500">競賽一製作 (25:00)</option>
+                    <option value="1200">競賽二製作 (20:00)</option>
+                </select>
+                <div id="timerDisplay" class="font-mono text-xl font-extrabold text-amber-400 w-16 text-center tracking-wider">01:30</div>
+                <button id="timerToggleBtn" onclick="toggleTimer()" class="bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition">開始</button>
+                <button onclick="resetTimer()" class="bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-medium px-2.5 py-1.5 rounded-lg transition">重設</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ============================================================ -->
+    <!-- 分頁一：雙項目互動模擬計分器 -->
+    <!-- ============================================================ -->
+    <main id="tab-scorer" class="max-w-7xl w-full mx-auto p-4 sm:p-6 flex-1 space-y-6">
+        <!-- 頂部總分看板 -->
+        <div class="bg-gradient-to-r from-rose-800 via-rose-700 to-orange-600 text-white rounded-3xl p-6 shadow-lg flex flex-col md:flex-row items-center justify-between gap-6">
+            <div>
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-orange-100 text-xs font-bold mb-2">
+                    <span>對象：幼兒園大班～小4</span>
+                    <span>•</span>
+                    <span>#1261 零件上限</span>
+                    <span>•</span>
+                    <span>每項 90 秒</span>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-black">生態守護戰 — 雙項目模擬計分器</h2>
+                <p class="text-rose-100 text-sm mt-1">自動依「競賽一運補子彈數」階梯計分，並連動「競賽二可用子彈上限」</p>
+            </div>
+            <div class="flex items-center gap-5 bg-white/10 border border-white/20 rounded-2xl px-6 py-4 backdrop-blur-sm">
+                <div class="text-center">
+                    <div class="text-xs text-orange-100 font-bold">兩競賽總積分</div>
+                    <div id="totalScore" class="text-5xl font-black text-amber-300 leading-none mt-1">0</div>
+                    <div class="text-[11px] text-rose-100 mt-1">
+                        競賽一：<span id="miniS1" class="font-bold">0</span> ｜ 競賽二：<span id="miniS2" class="font-bold">0</span>
+                    </div>
+                </div>
+                <div class="h-12 w-px bg-white/20"></div>
+                <div class="flex flex-col gap-2">
+                    <button onclick="resetAllScores()" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition">↺ 全部歸零</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- 競賽一：後勤補給 -->
+            <section class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col">
+                <div class="flex items-center justify-between mb-3">
+                    <div>
+                        <span class="text-[11px] font-bold text-rose-600 uppercase tracking-wider">Challenge 1</span>
+                        <h3 class="text-xl font-black text-slate-900">競賽一：後勤補給</h3>
+                    </div>
+                    <span id="scoreC1" class="text-lg font-black text-rose-700 bg-rose-50 px-3 py-1 rounded-full border border-rose-200">0 / 700</span>
+                </div>
+                <p class="text-xs text-slate-500 mb-5 leading-relaxed">
+                    以橡皮筋彈力四輪車（限 30×30 cm、須設開關）於 90 秒內通過 3 公尺賽道運補子彈，每次限載 1 顆。
+                </p>
+
+                <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 mb-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <label for="c1Bullets" class="text-sm font-bold text-slate-800">成功運補子彈數 (0～20 顆)</label>
+                        <input type="number" id="c1Bullets" value="0" min="0" max="20" oninput="calcScore()" class="w-20 border border-slate-300 rounded-xl px-2 py-1.5 text-center text-lg font-black text-rose-600 bg-white">
+                    </div>
+                    <input type="range" id="c1BulletsRange" min="0" max="20" value="0" oninput="syncRangeToInput()" class="w-full accent-rose-600 cursor-pointer">
+                </div>
+
+                <!-- 階梯計分明細 -->
+                <div class="space-y-2 text-xs">
+                    <div class="flex justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                        <span>第 1～5 顆（每顆 20 分）</span>
+                        <span id="tier1" class="font-bold text-slate-700">0 顆 = 0 分</span>
+                    </div>
+                    <div class="flex justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                        <span>第 6～10 顆（每顆 30 分）</span>
+                        <span id="tier2" class="font-bold text-slate-700">0 顆 = 0 分</span>
+                    </div>
+                    <div class="flex justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                        <span>第 11～15 顆（每顆 40 分）</span>
+                        <span id="tier3" class="font-bold text-slate-700">0 顆 = 0 分</span>
+                    </div>
+                    <div class="flex justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                        <span>第 16～20 顆（每顆 50 分）</span>
+                        <span id="tier4" class="font-bold text-slate-700">0 顆 = 0 分</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 競賽二：打擊外來入侵種 -->
+            <section class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col">
+                <div class="flex items-center justify-between mb-3">
+                    <div>
+                        <span class="text-[11px] font-bold text-orange-600 uppercase tracking-wider">Challenge 2</span>
+                        <h3 class="text-xl font-black text-slate-900">競賽二：打擊外來入侵種</h3>
+                    </div>
+                    <span id="scoreC2" class="text-lg font-black text-orange-700 bg-orange-50 px-3 py-1 rounded-full border border-orange-200">0 分</span>
+                </div>
+
+                <!-- 子彈數連動提示 -->
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-amber-50 border border-amber-200 rounded-xl px-4 py-2.5 mb-4 text-xs text-amber-900">
+                    <span>可用子彈總數（來自競賽一）：<strong id="availableBullets" class="text-sm font-black">0</strong> 顆</span>
+                    <span>已計入射擊：<strong id="usedBullets" class="text-sm font-black">0</strong> 顆</span>
+                </div>
+                <div id="bulletWarn" class="hidden mb-4 text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-4 py-2">
+                    ⚠️ 注意：填寫的命中子彈總數已超過競賽一運補的可用子彈數！
+                </div>
+
+                <div class="space-y-3 text-sm flex-1">
+                    <!-- 外來種 A -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
+                        <div>
+                            <span class="font-bold text-slate-900">外來種 A：白尾八哥</span>
+                            <span class="ml-2 text-xs font-bold text-slate-500">+10 分/顆（每格限 3 次）</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <label class="text-xs text-emerald-700 font-bold flex items-center gap-1 cursor-pointer">
+                                <input type="checkbox" id="clrA" onchange="calcScore()" class="accent-emerald-600 w-4 h-4"> 全消滅 (+50)
+                            </label>
+                            <input type="number" id="hitA" value="0" min="0" max="6" oninput="calcScore()" class="w-16 border border-slate-300 rounded-lg px-2 py-1 text-center font-bold bg-white">
+                        </div>
+                    </div>
+
+                    <!-- 外來種 B -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
+                        <div>
+                            <span class="font-bold text-slate-900">外來種 B：福壽螺</span>
+                            <span class="ml-2 text-xs font-bold text-slate-500">+20 分/顆（每格限 3 次）</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <label class="text-xs text-emerald-700 font-bold flex items-center gap-1 cursor-pointer">
+                                <input type="checkbox" id="clrB" onchange="calcScore()" class="accent-emerald-600 w-4 h-4"> 全消滅 (+50)
+                            </label>
+                            <input type="number" id="hitB" value="0" min="0" max="6" oninput="calcScore()" class="w-16 border border-slate-300 rounded-lg px-2 py-1 text-center font-bold bg-white">
+                        </div>
+                    </div>
+
+                    <!-- 外來種 C -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
+                        <div>
+                            <span class="font-bold text-slate-900">外來種 C：斑腿樹蛙</span>
+                            <span class="ml-2 text-xs font-bold text-slate-500">+30 分/顆（每格限 3 次）</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <label class="text-xs text-emerald-700 font-bold flex items-center gap-1 cursor-pointer">
+                                <input type="checkbox" id="clrC" onchange="calcScore()" class="accent-emerald-600 w-4 h-4"> 全消滅 (+50)
+                            </label>
+                            <input type="number" id="hitC" value="0" min="0" max="6" oninput="calcScore()" class="w-16 border border-slate-300 rounded-lg px-2 py-1 text-center font-bold bg-white">
+                        </div>
+                    </div>
+
+                    <!-- 外來種 D -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
+                        <div>
+                            <span class="font-bold text-slate-900">外來種 D：紅火蟻</span>
+                            <span class="ml-2 text-xs font-bold text-slate-500">+40 分/顆（每格限 3 次）</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <label class="text-xs text-emerald-700 font-bold flex items-center gap-1 cursor-pointer">
+                                <input type="checkbox" id="clrD" onchange="calcScore()" class="accent-emerald-600 w-4 h-4"> 全消滅 (+50)
+                            </label>
+                            <input type="number" id="hitD" value="0" min="0" max="6" oninput="calcScore()" class="w-16 border border-slate-300 rounded-lg px-2 py-1 text-center font-bold bg-white">
+                        </div>
+                    </div>
+
+                    <!-- 外來種 E -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
+                        <div>
+                            <span class="font-bold text-slate-900">外來種 E：綠鬣蜥</span>
+                            <span class="ml-2 text-xs font-bold text-slate-500">+50 分/顆（每格限 3 次）</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <label class="text-xs text-emerald-700 font-bold flex items-center gap-1 cursor-pointer">
+                                <input type="checkbox" id="clrE" onchange="calcScore()" class="accent-emerald-600 w-4 h-4"> 全消滅 (+50)
+                            </label>
+                            <input type="number" id="hitE" value="0" min="0" max="6" oninput="calcScore()" class="w-16 border border-slate-300 rounded-lg px-2 py-1 text-center font-bold bg-white">
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- ============================================================ -->
+    <!-- 分頁二：規則與比序速查 -->
+    <!-- ============================================================ -->
+    <section id="tab-rules" class="hidden max-w-6xl w-full mx-auto p-4 sm:p-6 flex-1 space-y-6">
+        <div class="grid md:grid-cols-3 gap-4">
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+                <div class="text-rose-700 font-black text-sm mb-2">🚗 競賽一：後勤補給</div>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    限做一台以橡皮筋為動力、<strong>設有開關的四輪車</strong>（正投影 ≤ 30×30 cm）。手須先放開再以開關啟動，抵達接收區時須<strong>四輪著地</strong>才算成功。
+                </p>
+            </div>
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+                <div class="text-orange-700 font-black text-sm mb-2">🎯 競賽二：打擊外來入侵種</div>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    以橡皮筋為動力的發射器（不限大小）。子彈須在紅線後脫離發射器；<strong>每一格至多重複得分 3 次</strong>，跨區或壓線由選手擇優計分。
+                </p>
+            </div>
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+                <div class="text-emerald-700 font-black text-sm mb-2">⚖️ 秤重與橡皮筋規定</div>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    可使用任意尺寸的<strong>橡膠橡皮筋</strong>（禁用其他形態彈力繩）。所有作品及備用橡皮筋皆須於賽前秤重，列入同分比序依據。
+                </p>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="bg-slate-900 text-white px-5 py-3 font-bold text-sm">📊 科學小創客同分比序順位</div>
+            <div class="p-5 grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 font-bold text-rose-900">1. 兩競賽總積分（高者勝）</div>
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 font-semibold">2. 競賽二積分（打擊外來種）</div>
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 font-semibold">3. 競賽一積分（後勤補給）</div>
+                <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 font-bold text-amber-900">4. 兩競賽作品總重量（輕者勝）</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- 分頁三：賽前檢錄與 #1261 零件上限 -->
+    <!-- ============================================================ -->
+    <section id="tab-checklist" class="hidden max-w-4xl w-full mx-auto p-4 sm:p-6 flex-1 space-y-5">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+            <h2 class="text-xl font-black text-slate-900 mb-1">✅ GMJR-S 進場檢錄與 #1261 零件提醒</h2>
+            <p class="text-xs text-slate-500 mb-4">單一競賽作品的零件使用數量上限以 <strong>#1261 科學探索組</strong>說明書數量為準：</p>
+            <div class="space-y-3 text-sm">
+                <label class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                    <input type="checkbox" class="mt-0.5 w-4 h-4 accent-rose-600">
+                    <span><strong>零件完全拆散：</strong>除鍊條之外，所有零件在報到檢查時均須完全分開、不得組裝。</span>
+                </label>
+                <label class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                    <input type="checkbox" class="mt-0.5 w-4 h-4 accent-rose-600">
+                    <span><strong>自備獵捕子彈：</strong>練習用子彈由「1 個 B-正方顆粒 + 1 個 B-6凹正方顆粒」組成（顏色不拘）。</span>
+                </label>
+                <label class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                    <input type="checkbox" class="mt-0.5 w-4 h-4 accent-rose-600">
+                    <span><strong>關鍵零件上限核對：</strong>如橡膠輪 (OD70×12mm) 上限 2 個、大底盤 (8×12) 上限 2 片、C-100mm 橡皮筋等依 #1261 表單。</span>
+                </label>
+                <label class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                    <input type="checkbox" class="mt-0.5 w-4 h-4 accent-rose-600">
+                    <span><strong>材料箱管理：</strong>正式競賽時僅可將「競賽作品與黃色板手」置於材料箱上，其餘零件須收入箱中。</span>
+                </label>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- 分頁四：導讀影片專區 -->
+    <!-- ============================================================ -->
+    <section id="tab-video" class="hidden max-w-5xl w-full mx-auto p-4 sm:p-6 flex-1 space-y-5">
+        <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="p-5 sm:p-6 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-xl font-black text-slate-900">🎬 GMJr. 科學小創客《生態守護戰》導讀影片</h2>
+                    <p class="text-xs text-slate-500 mt-1">透過影片認識競賽一「後勤補給」與競賽二「打擊外來入侵種」規則與技巧，再切換至「模擬計分」練習。</p>
+                </div>
+                <a href="https://www.youtube.com/watch?v=zgpOJUzaoac" target="_blank" rel="noopener noreferrer" class="bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold px-4 py-2 rounded-xl shadow transition flex items-center gap-1.5">
+                    <span>↗</span> 在 YouTube 觀看
+                </a>
+            </div>
+            <!-- 響應式 16:9 YouTube 播放器 -->
+            <div class="relative w-full bg-slate-950" style="padding-top: 56.25%;">
+                <iframe
+                    class="absolute inset-0 w-full h-full"
+                    src="https://www.youtube.com/embed/zgpOJUzaoac"
+                    title="2027 GMJr. 科學小創客《生態守護戰》導讀影片"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    referrerpolicy="strict-origin-when-cross-origin"
+                    allowfullscreen>
+                </iframe>
+            </div>
+        </div>
+
+        <!-- 觀看重點檢核清單 -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+            <h3 class="font-bold text-slate-800 text-sm mb-3">✅ 影片學習重點檢核</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-slate-700">
+                <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                    <input type="checkbox" class="accent-rose-600 w-4 h-4">
+                    <span>了解競賽一「後勤補給」彈力車開關與四輪著地規定</span>
+                </label>
+                <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                    <input type="checkbox" class="accent-rose-600 w-4 h-4">
+                    <span>掌握競賽二紅線後射擊與每格限得分 3 次規則</span>
+                </label>
+                <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                    <input type="checkbox" class="accent-rose-600 w-4 h-4">
+                    <span>確認獵捕子彈規格與 #1261 零件數量上限</span>
+                </label>
+                <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                    <input type="checkbox" class="accent-rose-600 w-4 h-4">
+                    <span>熟悉賽前秤重與 90 秒快速運補、射擊節奏</span>
+                </label>
+            </div>
+        </div>
+    </section>
+
+    <!-- 簡易訊息提示 -->
+    <div id="toast" role="status" aria-live="polite" class="fixed bottom-5 right-5 bg-slate-900 text-white text-xs font-bold px-4 py-3 rounded-xl shadow-xl transform translate-y-20 opacity-0 transition-all duration-300 z-50"></div>
+
+    <script>
+        'use strict';
+
+        // 固定頁面元素僅查詢一次，供分頁、計分與計時共用。
+        const elements = Object.fromEntries(
+            Array.from(document.querySelectorAll('[id]'), element => [element.id, element])
+        );
+        const TAB_IDS = ['scorer', 'rules', 'checklist', 'video'];
+        function setText(element, value) {
+            const text = String(value);
+            if (element.textContent !== text) element.textContent = text;
+        }
+
+        function switchTab(tab) {
+            TAB_IDS.forEach(t => {
+                elements[`tab-${t}`].classList.toggle('hidden', t !== tab);
+                const btn = elements[`nav-${t}`];
+                btn.className = t === tab
+                    ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-600 text-white transition'
+                    : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white hover:bg-slate-700 transition';
+            });
+        }
+
+        function syncRangeToInput() {
+            elements.c1Bullets.value = elements.c1BulletsRange.value;
+            calcScore();
+        }
+
+        function getVal(id, maxVal) {
+            const el = elements[id];
+            const v = Math.max(0, Math.min(maxVal, Math.trunc(Number(el.value) || 0)));
+            if (el.value !== String(v)) el.value = v;
+            return v;
+        }
+
+        function calcScore() {
+            // 競賽一：階梯計分 (1-5: 20, 6-10: 30, 11-15: 40, 16-20: 50)
+            const b = getVal('c1Bullets', 20);
+            if (elements.c1BulletsRange.value !== String(b)) elements.c1BulletsRange.value = b;
+
+            const t1 = Math.min(5, b);
+            const t2 = Math.min(5, Math.max(0, b - 5));
+            const t3 = Math.min(5, Math.max(0, b - 10));
+            const t4 = Math.min(5, Math.max(0, b - 15));
+
+            const s1 = t1 * 20 + t2 * 30 + t3 * 40 + t4 * 50;
+            setText(elements.tier1, `${t1} 顆 = ${t1 * 20} 分`);
+            setText(elements.tier2, `${t2} 顆 = ${t2 * 30} 分`);
+            setText(elements.tier3, `${t3} 顆 = ${t3 * 40} 分`);
+            setText(elements.tier4, `${t4} 顆 = ${t4 * 50} 分`);
+            setText(elements.scoreC1, `${s1} / 700`);
+            setText(elements.availableBullets, b);
+
+            // 競賽二：外來入侵種得分
+            const hA = getVal('hitA', 6), hB = getVal('hitB', 6), hC = getVal('hitC', 6), hD = getVal('hitD', 6), hE = getVal('hitE', 6);
+            const used = hA + hB + hC + hD + hE;
+            setText(elements.usedBullets, used);
+            elements.bulletWarn.classList.toggle('hidden', used <= b);
+
+            const bonus = (elements.clrA.checked ? 50 : 0)
+                        + (elements.clrB.checked ? 50 : 0)
+                        + (elements.clrC.checked ? 50 : 0)
+                        + (elements.clrD.checked ? 50 : 0)
+                        + (elements.clrE.checked ? 50 : 0);
+
+            const s2 = hA * 10 + hB * 20 + hC * 30 + hD * 40 + hE * 50 + bonus;
+            setText(elements.scoreC2, `${s2} 分`);
+
+            setText(elements.miniS1, s1);
+            setText(elements.miniS2, s2);
+            setText(elements.totalScore, (s1 + s2).toLocaleString());
+        }
+
+        function resetAllScores() {
+            elements.c1Bullets.value = 0;
+            ['hitA', 'hitB', 'hitC', 'hitD', 'hitE'].forEach(id => elements[id].value = 0);
+            ['clrA', 'clrB', 'clrC', 'clrD', 'clrE'].forEach(id => elements[id].checked = false);
+            calcScore();
+            showToast('已重置所有計分欄位');
+        }
+
+        // 倒數計時器
+        let timerInterval = null, timerRemaining = 90, timerDeadline = 0;
+        elements.timerPhase.addEventListener('change', resetTimer);
+
+        function resetTimer() {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            timerRemaining = parseInt(elements.timerPhase.value, 10);
+            setText(elements.timerToggleBtn, '開始');
+            updateTimerDisplay();
+        }
+        function tickTimer() {
+            timerRemaining = Math.max(0, Math.ceil((timerDeadline - Date.now()) / 1000));
+            updateTimerDisplay();
+            if (timerRemaining === 0) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+                setText(elements.timerToggleBtn, '結束');
+                showToast('⏰ 時間到！停止操作！');
+            }
+        }
+        function toggleTimer() {
+            const btn = elements.timerToggleBtn;
+            if (timerInterval !== null) {
+                tickTimer();
+                clearInterval(timerInterval);
+                timerInterval = null;
+                if (timerRemaining > 0) btn.textContent = '繼續';
+            } else if (timerRemaining > 0) {
+                timerDeadline = Date.now() + timerRemaining * 1000;
+                setText(btn, '暫停');
+                timerInterval = setInterval(tickTimer, 200);
+            }
+        }
+        function updateTimerDisplay() {
+            const m = String(Math.floor(timerRemaining / 60)).padStart(2, '0');
+            const s = String(timerRemaining % 60).padStart(2, '0');
+            const el = elements.timerDisplay;
+            setText(el, `${m}:${s}`);
+            const className = timerRemaining <= 15
+                ? 'font-mono text-xl font-extrabold text-rose-500 w-16 text-center tracking-wider animate-pulse'
+                : 'font-mono text-xl font-extrabold text-amber-400 w-16 text-center tracking-wider';
+            if (el.className !== className) el.className = className;
+        }
+
+        let toastTimer;
+        function showToast(msg) {
+            clearTimeout(toastTimer);
+            const t = elements.toast;
+            setText(t, msg);
+            t.classList.remove('translate-y-20', 'opacity-0');
+            toastTimer = setTimeout(() => t.classList.add('translate-y-20', 'opacity-0'), 2500);
+        }
+
+        calcScore();
+    </script>
+</body>
+</html>
